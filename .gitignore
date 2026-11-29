@@ -1,0 +1,45 @@
+# Local secrets and environment settings; keep the documented examples.
+.env
+.env.*
+!.env.example
+!.env.local.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Python environments, caches and build output
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node and frontend build output
+node_modules/
+.next/
+.vercel/
+coverage/
+*.tsbuildinfo
+
+# Local databases, logs and backups
+*.sqlite3
+*.sqlite3-journal
+*.sqlite
+*.db
+*.dump
+*.bak
+*.log

@@ -1,0 +1,271 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+    /* --- LIGHT MODE --- */
+    /* Background: Light Beige */
+    --background: hsl(60, 15%, 97%);
+    /* Foreground: Deep grey for high contrast text */
+    --foreground: hsl(215, 28%, 17%);
+
+    /* Cards: Pure white to pop against the beige bg */
+    --card: hsl(0, 0%, 100%);
+    --card-foreground: hsl(215, 28%, 17%);
+
+    --popover: hsl(0, 0%, 100%);
+    --popover-foreground: hsl(215, 28%, 17%);
+
+    /* Primary: the natural brand green, deepened from 40% to 34% lightness
+       so white button text (4.9:1) and green text on the canvas (4.6:1)
+       both meet WCAG AA. */
+    --primary: hsl(100, 45%, 34%);
+    --primary-foreground: hsl(0, 0%, 100%);
+
+    --tertiary: hsl(104, 100%, 19%);
+    --tertiary-background: hsl(70, 2.5%, 98%);
+
+    /* Secondary/Muted: neutrals tinted toward the brand green (hue ~90),
+       so structure sits in the same family as the canvas. */
+    --secondary: hsl(80, 12%, 93%);
+    --secondary-foreground: hsl(215, 28%, 17%);
+
+    --muted: hsl(80, 12%, 93%);
+    /* 6.1:1 on --background, 5.6:1 on --muted */
+    --muted-foreground: hsl(100, 6%, 36%);
+
+    --accent: hsl(90, 20%, 92%);
+    --accent-foreground: hsl(104, 100%, 16%);
+
+    --destructive: hsl(0, 72%, 45%);
+    --destructive-foreground: hsl(0, 0%, 100%);
+
+    /* Semantic states (product surfaces) */
+    --success: hsl(142, 64%, 28%);
+    --success-foreground: hsl(0, 0%, 100%);
+    --success-soft: hsl(142, 45%, 93%);
+    --warning: hsl(32, 92%, 33%);
+    --warning-foreground: hsl(0, 0%, 100%);
+    --warning-soft: hsl(40, 90%, 92%);
+    --info: hsl(205, 75%, 34%);
+    --info-foreground: hsl(0, 0%, 100%);
+    --info-soft: hsl(205, 70%, 94%);
+    --destructive-soft: hsl(0, 80%, 95%);
+
+    /* Borders */
+    --border: hsl(80, 10%, 87%);
+    --input: hsl(80, 10%, 82%);
+    --ring: hsl(100, 45%, 34%);
+
+    --radius: 0.5rem;
+
+    /* --- CHARTS (Light Mode) --- */
+    --chart-1: hsl(100, 45%, 40%); /* Primary Green */
+    --chart-2: hsl(135, 50%, 20%); /* Deep Forest Green */
+    --chart-3: hsl(100, 40%, 60%); /* Lighter Green */
+    --chart-4: hsl(240, 5%, 65%);  /* Zinc Grey (for contrast) */
+    --chart-5: hsl(60, 15%, 85%);  /* Darker Beige */
+
+    /* --- SIDEBAR (Light Mode) ---
+       A second neutral layer, a step deeper than the content canvas. */
+    --sidebar-background: hsl(80, 14%, 94%);
+    --sidebar-foreground: hsl(215, 28%, 17%);
+    --sidebar-primary: hsl(104, 100%, 19%);
+    --sidebar-primary-foreground: hsl(0, 0%, 100%);
+    --sidebar-accent: hsl(90, 18%, 88%);
+    --sidebar-accent-foreground: hsl(104, 100%, 14%);
+    --sidebar-border: hsl(80, 10%, 86%);
+    --sidebar-ring: hsl(104, 100%, 19%);
+}
+
+.dark {
+    /* --- DARK MODE --- */
+    /* Background: Very deep, almost black green */
+    --background: hsl(100, 15%, 7%);
+    /* Foreground: Bright off-white for all text */
+    --foreground: hsl(0, 0%, 98%);
+
+    /* Cards/Popovers: Very dark grey, slightly lighter than background */
+    --card: hsl(0, 0%, 10%);
+    --card-foreground: hsl(0, 0%, 98%);
+
+    --popover: hsl(0, 0%, 10%);
+    --popover-foreground: hsl(0, 0%, 98%);
+
+    /* Primary: brighter on dark, with near-black text (5.7:1);
+       as text on the canvas it reads at 6.2:1. */
+    --primary: hsl(100, 45%, 45%);
+    --primary-foreground: hsl(100, 60%, 8%);
+
+    /* Secondary/Muted: Darker grey tones */
+    --secondary: hsl(100, 8%, 15%);
+    --secondary-foreground: hsl(0, 0%, 98%);
+
+    --muted: hsl(100, 8%, 14%);
+    --muted-foreground: hsl(90, 6%, 66%);
+
+    /* Accent: hover/selected surfaces */
+    --accent: hsl(100, 12%, 19%);
+    --accent-foreground: hsl(0, 0%, 98%);
+
+    /* Readable as text on the dark canvas (≥4.5:1) and as a button fill */
+    --destructive: hsl(0, 72%, 58%);
+    --destructive-foreground: hsl(0, 0%, 100%);
+
+    --success: hsl(142, 55%, 52%);
+    --success-foreground: hsl(140, 60%, 8%);
+    --success-soft: hsl(142, 40%, 14%);
+    --warning: hsl(38, 90%, 58%);
+    --warning-foreground: hsl(35, 80%, 10%);
+    --warning-soft: hsl(38, 50%, 14%);
+    --info: hsl(205, 80%, 64%);
+    --info-foreground: hsl(210, 70%, 10%);
+    --info-soft: hsl(205, 45%, 16%);
+    --destructive-soft: hsl(0, 45%, 16%);
+
+    /* Borders/Input */
+    --border: hsl(100, 8%, 20%);
+    --input: hsl(100, 8%, 24%);
+    --ring: hsl(100, 45%, 40%);
+
+    /* --- CHARTS (Dark Mode) --- */
+    --chart-1: hsl(100, 45%, 40%);
+    --chart-2: hsl(0, 0%, 25%);
+    --chart-3: hsl(100, 40%, 60%);
+    --chart-4: hsl(0, 0%, 40%);
+    --chart-5: hsl(0, 0%, 60%);
+
+    /* --- SIDEBAR (Dark Mode) --- */
+    --sidebar-background: hsl(100, 14%, 9%);
+    --sidebar-foreground: hsl(0, 0%, 96%);
+    --sidebar-primary: hsl(100, 45%, 40%);
+    --sidebar-primary-foreground: hsl(0, 0%, 100%);
+    --sidebar-accent: hsl(100, 12%, 16%);
+    --sidebar-accent-foreground: hsl(0, 0%, 98%);
+    --sidebar-border: hsl(100, 8%, 18%);
+    --sidebar-ring: hsl(100, 45%, 40%);
+}
+
+@theme inline {
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-tertiary: var(--tertiary);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-destructive-soft: var(--destructive-soft);
+    --color-success: var(--success);
+    --color-success-foreground: var(--success-foreground);
+    --color-success-soft: var(--success-soft);
+    --color-warning: var(--warning);
+    --color-warning-foreground: var(--warning-foreground);
+    --color-warning-soft: var(--warning-soft);
+    --color-info: var(--info);
+    --color-info-foreground: var(--info-foreground);
+    --color-info-soft: var(--info-soft);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+    --color-sidebar: var(--sidebar-background);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+
+    --radius-lg: var(--radius);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-sm: calc(var(--radius) - 4px);
+
+    --animate-accordion-down: accordion-down 0.2s ease-out;
+    --animate-accordion-up: accordion-up 0.2s ease-out;
+
+    /* Typography. The app (product) surface uses one family - Figtree with the
+       Bengali sans fallback - for headings, labels, data and body alike.
+       Marcellus (display) is reserved for the public brand surface. */
+    --font-sans: var(--font-figtree), var(--font-noto-sans-bengali), ui-sans-serif, system-ui, sans-serif;
+    --font-display: var(--font-marcellus), var(--font-noto-serif-bengali), Georgia, serif;
+    --font-body: var(--font-figtree), var(--font-noto-sans-bengali), ui-sans-serif, system-ui, sans-serif;
+    --font-arabic: var(--font-amiri), "Traditional Arabic", serif;
+
+    /* Motion timing */
+    --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Semantic z-index scale - never use ad-hoc 999s. */
+:root {
+    --z-dropdown: 30;
+    --z-sticky: 40;
+    --z-overlay: 50;
+    --z-modal: 60;
+    --z-toast: 70;
+    --z-tooltip: 80;
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+    body {
+        @apply bg-background text-foreground;
+    }
+    h1, h2, h3 {
+        text-wrap: balance;
+    }
+    p {
+        text-wrap: pretty;
+    }
+    /* Visible, consistent keyboard focus everywhere. */
+    :focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+    /* Tabular figures for data. */
+    table, .tabular {
+        font-variant-numeric: tabular-nums;
+    }
+    ::selection {
+        background: hsl(100, 45%, 40% / 0.25);
+    }
+}
+
+/* Slow, restrained Ken Burns for hero imagery */
+@keyframes kenburns {
+    from {
+        transform: scale(1);
+    }
+    to {
+        transform: scale(1.08);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

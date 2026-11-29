@@ -1,0 +1,508 @@
+{
+  "home": {
+    "title": "this is a english title"
+  },
+  "navbar": {
+    "home": "Home",
+    "about": "About Us",
+    "news": "News",
+    "join": "Join Us",
+    "consultancy": "Consultancy",
+    "donate": "Donate Now",
+    "emaktab": "E-Maktab"
+  },
+  "hero": {
+    "welcome": "Welcome to",
+    "brand": "Ad Dawah Ilallah",
+    "description": "Join us in spreading the message of Islam and making a positive impact in our community. Together, we can create a better world through knowledge, compassion, and faith.",
+    "cta_join": "Join Our Community",
+    "cta_courses": "Explore Courses"
+  },
+  "mission": {
+    "title": "Inviting to the way of the Lord with wisdom and good counsel",
+    "desc": "Ad Dawah Ilallah exists to make authentic Islamic knowledge accessible to everyone — through structured education, sincere guidance, and service to the community. Everything we do rests on three commitments.",
+    "v1_title": "Knowledge",
+    "v1_desc": "Structured Quran and deen education taught by qualified teachers, from first letters of the Quran to advanced study.",
+    "v2_title": "Compassion",
+    "v2_desc": "Consultancy and care for families and individuals — guidance offered with gentleness, confidentiality, and respect.",
+    "v3_title": "Community",
+    "v3_desc": "Branches, programs, and gatherings that bind people together in faith, fellowship, and shared service."
+  },
+  "impact": {
+    "title": "A trust carried with care",
+    "desc": "By the grace of Allah, what began as a small effort has grown into a community of students, teachers, and volunteers across the country.",
+    "years": "Years of service",
+    "students": "Students taught",
+    "branches": "Branches nationwide",
+    "programs": "Programs held"
+  },
+  "events": {
+    "title": "Upcoming Programs",
+    "desc": "Open programs you can join or register for — seats and schedules are announced through our branches.",
+    "e1_schedule": "Admissions open",
+    "e1_title": "Quran & Deen Education Course",
+    "e1_place": "All branches",
+    "e2_schedule": "Every Friday",
+    "e2_title": "Khutba Program for Mosques",
+    "e2_place": "Registered mosques nationwide",
+    "e3_schedule": "Monthly",
+    "e3_title": "Seminars & Community Programs",
+    "e3_place": "Venues announced per program"
+  },
+  "donate": {
+    "title": "Stand with this work of dawah",
+    "desc": "Your support keeps Quran classes open, sustains our teachers, and carries knowledge to communities that need it. Every contribution, however small, is a lasting charity.",
+    "cta": "Support Our Work",
+    "secondary_cta": "Learn About Us"
+  },
+  "about": {
+    "join_title": "Join As a Member",
+    "join_desc": "Become part of our growing community dedicated to spreading Islamic knowledge and values. Enjoy exclusive access to courses, events, and a supportive network of like-minded individuals.",
+    "join_btn": "Join Now",
+    "explore_title": "Explore Our Courses",
+    "explore_desc": "Discover a wide range of courses designed to deepen your understanding of Islam and enhance your personal and spiritual growth. From Quran studies to community leadership.",
+    "explore_btn": "View Courses"
+  },
+  "courses": {
+    "title": "Our Popular Courses",
+    "explore_all": "Explore All Courses",
+    "no_courses": "No courses available yet.",
+    "quran": {
+      "title": "Quran Recitation",
+      "desc": "Learn proper Tajweed and improve your Quran recitation with expert guidance.",
+      "duration": "8 weeks"
+    },
+    "history": {
+      "title": "Islamic History",
+      "desc": "Explore the rich history of Islam from the Prophet's time to modern era.",
+      "duration": "10 weeks"
+    },
+    "arabic": {
+      "title": "Arabic Language",
+      "desc": "Master the Arabic language to better understand the Quran and Hadith.",
+      "duration": "12 weeks"
+    },
+    "family": {
+      "title": "Family & Community",
+      "desc": "Build strong families and communities based on Islamic values.",
+      "duration": "6 weeks"
+    }
+  },
+  "activities": {
+    "title": "Our Activities",
+    "quran": {
+      "title": "Quran Classes",
+      "desc": "Join our comprehensive Quran classes designed for all ages and skill levels. Learn to read, understand, and memorize the Holy Quran with experienced teachers."
+    },
+    "youth": {
+      "title": "Youth Programs",
+      "desc": "Empowering young Muslims with knowledge, skills, and leadership training."
+    },
+    "seminars": {
+      "title": "Educational Seminars",
+      "desc": "Regular seminars and workshops on various Islamic topics by renowned scholars."
+    },
+    "social": {
+      "title": "Social Services",
+      "desc": "Providing support to those in need through food drives and welfare programs."
+    }
+  },
+  "branches": {
+    "title": "Our Branches",
+    "dhaka": "Dhaka Central Branch",
+    "dhaka_loc": "Mirpur 10, Dhaka 1216",
+    "chittagong": "Chittagong Branch",
+    "chittagong_loc": "Agrabad, Chittagong 4100",
+    "sylhet": "Sylhet Branch",
+    "sylhet_loc": "Zindabazar, Sylhet 3100",
+    "rajshahi": "Rajshahi Branch",
+    "rajshahi_loc": "Shaheb Bazar, Rajshahi 6100",
+    "khulna": "Khulna Branch",
+    "khulna_loc": "Sonadanga, Khulna 9000"
+  },
+  "gallery": {
+    "title": "Our Community in Action"
+  },
+  "footer": {
+    "desc": "Spreading the message of Islam through education, outreach, and community service.",
+    "verse": "Invite to the way of your Lord with wisdom and good instruction, and argue with them in a way that is best.",
+    "verse_ref": "Surah An-Nahl 16:125",
+    "quick_links": "Quick Links",
+    "activities": "Programs",
+    "contact": "Contact",
+    "email": "Email",
+    "phone": "Phone",
+    "address": "Address",
+    "address_val": "Dhaka, Bangladesh",
+    "rights": "All rights reserved.",
+    "emaktab": "E-Maktab Portal",
+    "links": {
+      "about": "About Us",
+      "news": "News",
+      "courses": "Courses",
+      "join": "Join Us",
+      "consultancy": "Consultancy",
+      "forms": "Forms",
+      "gallery": "Gallery"
+    },
+    "act": {
+      "quran": "Quran & Deen Course",
+      "khutba": "Khutba Program",
+      "magazine": "Al Itisam Magazine",
+      "events": "Community Programs",
+      "charity": "Charity Programs",
+      "youth": "Youth Programs"
+    }
+  },
+  "about_page": {
+    "title": "About Us",
+    "activities_title": "Our Activities",
+    "p1": "Dawah Ilallah is a community organization dedicated to spreading the message of Islam through education, outreach, and community service. We believe in the power of knowledge, compassion, and unity to bring positive change to our society. Our organization has been serving the community for years, providing religious education, organizing community events, and supporting those in need.",
+    "p2": "We are committed to building bridges of understanding, fostering a sense of belonging, and helping individuals strengthen their faith while contributing meaningfully to the world around them. Through our various programs and initiatives, we strive to make a lasting impact on the lives of those we serve.",
+    "p3": "Our mission is to help people connect with their faith and contribute positively to society. We offer comprehensive educational programs, community engagement activities, and charitable services that benefit individuals and families across our community. With experienced instructors, dedicated volunteers, and a strong sense of purpose, we work together to create a better world through Islamic values and principles.",
+    "p4": "At Dawah Ilallah, we welcome people from all backgrounds and walks of life. Whether you are seeking to learn more about Islam, looking for community support, or wanting to contribute to meaningful causes, we invite you to join us in our journey of faith, learning, and service.",
+    "act1_title": "Quran Classes",
+    "act1_desc": "Join our comprehensive Quran classes designed for all ages and skill levels. Learn to read, understand, and memorize the Holy Quran with experienced teachers.",
+    "act2_title": "Community Events",
+    "act2_desc": "Participate in our regular community events, including lectures, workshops, and social gatherings that bring people together in faith and fellowship.",
+    "act3_title": "Charity Programs",
+    "act3_desc": "Support our charitable initiatives that help those in need within our community. From food distribution to educational support, make a difference today.",
+    "act4_title": "Youth Programs",
+    "act4_desc": "Engage with our youth programs that focus on character building, Islamic education, and creating a positive environment for young Muslims to thrive.",
+    "act5_title": "Islamic Workshops",
+    "act5_desc": "Attend our educational workshops covering various Islamic topics, from jurisprudence to spirituality, designed to deepen your understanding of Islam."
+  },
+  "consultancy_page": {
+    "title": "Apply For Consultancy",
+    "desc": "Choose the consultancy service that best fits your needs and fill out the form to get expert advice.",
+    "ar_risalah_title": "Ar-Risalah (Family & Marriage)",
+    "ar_risalah_desc": "Get guidance on family matters, marriage, and domestic issues according to Islamic principles.",
+    "aqeeda_sharia_title": "Aqeeda & Sharia",
+    "aqeeda_sharia_desc": "Consult our scholars on matters of faith (Aqeeda) and Islamic law (Sharia).",
+    "other_consultancy_title": "General & Mental Health",
+    "other_consultancy_desc": "General consultancy for personal matters, mental wellbeing, and other concerns.",
+    "register": "Apply Now"
+  },
+  "join_page": {
+    "title": "Join Ad Dawah Ilallah"
+  },
+  "form_shell": {
+    "back": "Back"
+  },
+  "news_page": {
+    "title": "News & Updates",
+    "no_news": "No news articles found.",
+    "back": "Back to News",
+    "desc": "Stay informed about our latest activities, events, and community initiatives. We regularly share news about our programs, achievements, and opportunities to get involved.",
+    "category": {
+      "community": "Community Events",
+      "education": "Education",
+      "charity": "Charity",
+      "youth": "Youth Programs",
+      "announcements": "Announcements"
+    }
+  },
+  "login_page": {
+    "title": "Login",
+    "desc": "Sign in to access E‑Maktab.",
+    "username": "Username",
+    "password": "Password",
+    "user_placeholder": "Enter your username",
+    "pass_placeholder": "Enter your password",
+    "login_btn": "Login",
+    "logging_in": "Logging in...",
+    "no_account": "Don't have an account?",
+    "create_account": "Create account",
+    "error_required": "Username and password are required.",
+    "error_general": "Something went wrong."
+  },
+  "create_account_page": {
+    "title": "Create account",
+    "desc": "Sign up to access E‑Maktab.",
+    "username": "Username",
+    "full_name": "Full name",
+    "email": "Email",
+    "phone": "Phone",
+    "gender": "Gender",
+    "gender_placeholder": "e.g. male/female",
+    "dob": "Date of birth",
+    "address": "Address",
+    "profile_photo": "Profile photo",
+    "profile_photo_placeholder": "Paste image URL or filename",
+    "emergency_contact_name": "Emergency contact name",
+    "emergency_contact_phone": "Emergency contact phone",
+    "active": "Active",
+    "password": "Password",
+    "confirm_password": "Confirm password",
+    "create_btn": "Create account",
+    "creating": "Creating account...",
+    "already_account": "Already have an account?",
+    "login": "Login",
+    "errors": {
+      "username_req": "Username is required.",
+      "username_max": "Max 100 characters.",
+      "fullname_req": "Full name is required.",
+      "fullname_max": "Max 150 characters.",
+      "email_req": "Email is required.",
+      "email_invalid": "Invalid email.",
+      "email_max": "Max 150 characters.",
+      "phone_req": "Phone is required.",
+      "phone_max": "Max 25 characters.",
+      "gender_req": "Gender is required.",
+      "gender_max": "Max 10 characters.",
+      "dob_req": "Date of birth is required.",
+      "dob_format": "Use YYYY-MM-DD.",
+      "address_req": "Address is required.",
+      "photo_req": "Profile photo is required.",
+      "photo_max": "Max 255 characters.",
+      "emergency_name_req": "Emergency contact name is required.",
+      "emergency_name_max": "Max 150 characters.",
+      "emergency_phone_req": "Emergency contact phone is required.",
+      "emergency_phone_max": "Max 25 characters.",
+      "pass_min": "Password must be at least 6 characters.",
+      "pass_max": "Max 128 characters.",
+      "confirm_req": "Please confirm your password.",
+      "mismatch": "Passwords do not match.",
+      "submit_fail": "Failed to create account."
+    }
+  },
+  "courses_page": {
+    "title": "Our Courses",
+    "no_courses": "No courses found.",
+    "desc": "Explore our comprehensive range of Islamic courses designed to deepen your knowledge and strengthen your faith. All courses are taught by experienced instructors and are open to students of all levels.",
+    "duration": "Duration",
+    "level": "Level",
+    "instructor": "Instructor",
+    "schedule": "Schedule",
+    "enroll_now": "Enroll Now"
+  },
+  "forms": {
+    "al_itisam": {
+      "title": "Al Itisam Magazine Registration",
+      "desc": "Join our monthly Al Itisam magazine to stay updated with Islamic knowledge and events.",
+      "your_name": "Your Name",
+      "email": "Email",
+      "mobile_number": "Mobile Number",
+      "village_locality_institution": "Village/Locality/Institution",
+      "post": "Post",
+      "upazila": "Upazila",
+      "district": "District",
+      "how_many_copies": "How many copies will you take?",
+      "delivery_medium": "Through which medium will you take?",
+      "submit": "Submit Registration"
+    },
+    "khutba": {
+      "title": "Khutba Registration",
+      "desc": "Register your mosque for Khutba services and support.",
+      "mosque_name": "Mosque Name",
+      "village_locality_street": "Village/Locality/Street Name",
+      "post_office": "Post Office",
+      "upazila": "Upazila",
+      "district": "District",
+      "responsible_person_name": "Mosque Responsible Person's Name",
+      "responsible_person_number": "Responsible Person's Number",
+      "whatsapp_number": "WhatsApp Number",
+      "email": "Email",
+      "google_location": "Mosque Google Location URL",
+      "submit": "Register Mosque"
+    },
+    "mosque_course": {
+      "title": "Mosque Course Registration",
+      "desc": "Register for Islamic courses conducted in mosques.",
+      "mosque_name": "Mosque Name",
+      "full_name_bangla": "Full Name (Bangla)",
+      "full_name_english": "Full Name (English)",
+      "email": "Email",
+      "mobile_number": "Mobile Number",
+      "mosque_address": "Full Mosque Address",
+      "upazila": "Upazila",
+      "district": "District",
+      "profession": "Profession",
+      "interested_person": "Interested Person",
+      "course_source": "How did you learn about this course?",
+      "submit": "Register for Course"
+    },
+    "program": {
+      "title": "Program Registration",
+      "desc": "Register for upcoming seminars, workshops, and community programs.",
+      "responsible_person_name": "Responsible Person's Name",
+      "field_name": "Field/Ground Name",
+      "village": "Village",
+      "post_office": "Post Office",
+      "postal_code": "Postal Code",
+      "upazila": "Upazila",
+      "division": "Division",
+      "reference_person_name": "Reference Person's Name",
+      "responsible_person_number": "Responsible Person's Number",
+      "program_type": "Program Type",
+      "district": "District",
+      "program_date": "Program's Probable Date",
+      "google_location": "Venue's Google Location URL",
+      "fund_collection": "Program Fund Collection",
+      "speakers": "Speakers",
+      "program_time": "Program Time",
+      "participated_quran_course": "Have you participated in Quran and Deen education course?",
+      "has_maktab": "Does the mosque have a Maktab?",
+      "attend_salafi_conferences": "Do you attend Salafi conferences?",
+      "subscriber_al_itisam": "Are you a subscriber of monthly Al Itisam?",
+      "affiliated_jamiah_salafiyyah": "Affiliated with Jami'ah Salafiyyah?",
+      "participated_3day_madrasa": "Have you participated in 3-day Madrasa?",
+      "submit": "Register Program"
+    },
+    "quran_deen": {
+      "title": "Quran and Deen Course",
+      "desc": "Register for our Quran and Deen education courses.",
+      "full_name_bangla": "Full Name (Bangla)",
+      "full_name_english": "Full Name (English)",
+      "email": "Email",
+      "mobile_number": "Mobile Number",
+      "village_locality": "Village/Locality",
+      "post_office": "Post Office",
+      "upazila": "Upazila",
+      "district": "District",
+      "date_of_birth": "Date of Birth",
+      "current_age": "Current Age",
+      "course_source": "How did you learn about this course?",
+      "photo": "Photo URL",
+      "submit": "Submit Application"
+    },
+    "validation": {
+      "required": "This field is required",
+      "invalid_email": "Invalid email address",
+      "min_length": "Must be at least {min} characters",
+      "max_length": "Must not exceed {max} characters",
+      "success": "Registration submitted successfully!",
+      "error": "Something went wrong. Please try again."
+    }
+  },
+  "meta": {
+    "title": "Ad Dawah Ilallah — Islamic Education & Community",
+    "short_name": "Ad Dawah Ilallah",
+    "description": "Ad Dawah Ilallah is an Islamic organization dedicated to Quranic education, consultancy, and community service across Bangladesh and beyond."
+  },
+  "app": {
+    "brand": {
+      "name": "Ad Dawah Ilallah",
+      "product": "E-Maktab"
+    },
+    "groups": {
+      "learn": "Learning",
+      "teach": "Teaching & academics",
+      "organization": "Organization",
+      "content": "Website content",
+      "finance": "Finance",
+      "admin": "Administration"
+    },
+    "nav": {
+      "home": "Home",
+      "my_courses": "My courses",
+      "assignments": "Assignments",
+      "results": "Results",
+      "courses": "Courses",
+      "course_offerings": "Course offerings",
+      "enrollments": "Enrollments",
+      "routine": "Class routine",
+      "attendance": "Attendance",
+      "assessments": "Assessments",
+      "academic_terms": "Academic terms",
+      "institutions": "Institutions",
+      "departments": "Departments",
+      "branches": "Branches",
+      "public_courses": "Public courses",
+      "news": "News",
+      "activities": "Activities",
+      "form_responses": "Form responses",
+      "fund_management": "Fund management",
+      "users": "Users",
+      "roles": "Roles",
+      "permissions": "Permissions",
+      "content": "Content",
+      "exams": "Exams",
+      "leaderboard": "Leaderboard",
+      "my_enrollments": "My enrollments",
+      "certificates": "Certificates",
+      "announcements": "Announcements",
+      "notifications": "Notifications",
+      "teaching": "My teaching",
+      "exam_builder": "Exam builder",
+      "grading": "Grading queue",
+      "gradebook": "Gradebook",
+      "enrollment_requests": "Enrollment requests",
+      "payments": "Payments",
+      "catalog_manage": "Course catalog",
+      "analytics": "Analytics",
+      "audit_log": "Audit log",
+      "browse_courses": "Browse courses"
+    },
+    "shell": {
+      "toggle_sidebar": "Toggle sidebar",
+      "skip_to_content": "Skip to content",
+      "breadcrumb": "Breadcrumb",
+      "main_navigation": "Main navigation",
+      "language": "Language",
+      "theme": "Theme",
+      "theme_light": "Light",
+      "theme_dark": "Dark",
+      "theme_system": "System",
+      "account": "Account",
+      "edit_profile": "Edit profile",
+      "view_site": "View public website",
+      "log_out": "Log out",
+      "signing_out": "Signing out…"
+    },
+    "common": {
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "delete": "Delete",
+      "retry": "Try again",
+      "back_home": "Back to home",
+      "loading": "Loading…"
+    },
+    "states": {
+      "error_title": "Something went wrong",
+      "error_body": "This page couldn't be loaded. It may be a temporary problem — try again, and if it keeps happening, contact an administrator.",
+      "not_found_title": "Page not found",
+      "not_found_body": "The page you're looking for doesn't exist or has moved.",
+      "forbidden_title": "You don't have access to this page",
+      "forbidden_body": "Your account doesn't have permission to view this. If you think it should, ask an administrator to update your role.",
+      "error_ref": "Reference: {digest}"
+    },
+    "home": {
+      "greeting_morning": "Good morning, {name}",
+      "greeting_afternoon": "Good afternoon, {name}",
+      "greeting_evening": "Good evening, {name}",
+      "learner_summary": "{count, plural, =0 {You're not enrolled in an active course yet.} one {You have # active course.} other {You have # active courses.}}",
+      "staff_summary": "Here's what needs your attention today.",
+      "next_session": "Next class",
+      "weekly_schedule": "This week",
+      "your_courses": "Your courses",
+      "continue": "Continue learning",
+      "no_courses_title": "No active courses yet",
+      "no_courses_body": "When an administrator enrolls you in a course, it will appear here with its lessons, assignments and schedule.",
+      "browse_courses": "Browse courses",
+      "due_soon": "Due soon",
+      "no_due": "Nothing due in the next two weeks.",
+      "view_all": "View all",
+      "due_in": "Due {when}",
+      "overdue": "Overdue",
+      "submitted": "Submitted",
+      "quick_actions": "Quick actions",
+      "staff_courses": "Courses",
+      "staff_offerings": "Running offerings",
+      "staff_enrollments": "Pending enrollments",
+      "staff_terms": "Current term",
+      "no_current_term": "None set",
+      "manage": "Manage",
+      "action_new_course": "Create a course",
+      "action_enroll": "Enroll students",
+      "action_routine": "Plan the class routine",
+      "action_attendance": "Take attendance",
+      "action_users": "Manage users",
+      "action_news": "Publish news",
+      "mode_online": "Online",
+      "mode_offline": "In person",
+      "mode_hybrid": "Hybrid",
+      "section": "Section {code}"
+    }
+  }
+}
