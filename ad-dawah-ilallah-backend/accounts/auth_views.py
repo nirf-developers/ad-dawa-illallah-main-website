@@ -13,11 +13,11 @@ from rest_framework_simplejwt.settings import api_settings
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
-from .auth_serializers import AdDawahTokenObtainPairSerializer
+from .auth_serializers import AcademicTokenObtainPairSerializer, StaffTokenObtainPairSerializer, NirfAwareTokenRefreshSerializer
+from .nirf_access import NIRF_SESSION_CLAIM
 from utils.turnstile import verify_turnstile
 
 logger = logging.getLogger(__name__)
-
 
 # ---------------------------------------------------------------------------
 # Cookie helpers
@@ -139,7 +139,9 @@ class LoginView(TokenObtainPairView):
     """
 
     permission_classes = [AllowAny]
-    serializer_class = AdDawahTokenObtainPairSerializer
+    # A stale cookie must not prevent signing in with fresh credentials.
+    authentication_classes = []
+    serializer_class = AcademicTokenObtainPairSerializer
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "login"
 
@@ -177,6 +179,12 @@ class LoginView(TokenObtainPairView):
         return _set_auth_cookies(response, access=access_token, refresh=refresh_token)
 
 
+class StaffLoginView(LoginView):
+    """Separate entrance for staff and administrators."""
+
+    serializer_class = StaffTokenObtainPairSerializer
+
+
 class RefreshTokenView(TokenRefreshView):
     """
     Exchange the refresh cookie for a new access cookie.
@@ -188,6 +196,9 @@ class RefreshTokenView(TokenRefreshView):
     """
 
     permission_classes = [AllowAny]
+    # Refresh must be able to reject/clear a revoked or expired access cookie.
+    authentication_classes = []
+    serializer_class = NirfAwareTokenRefreshSerializer
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "refresh"
 
@@ -238,17 +249,33 @@ class LogoutView(APIView):
     """
 
     permission_classes = [AllowAny]
+    authentication_classes = []
 
     def post(self, request, *args, **kwargs):
         raw_refresh = request.COOKIES.get(settings.AUTH_COOKIE_REFRESH_NAME)
+        nirf_subject = None
 
         if raw_refresh:
             try:
-                RefreshToken(raw_refresh).blacklist()
+                refresh = RefreshToken(raw_refresh)
+                version = refresh.get(NIRF_SESSION_CLAIM)
+                if isinstance(version, int) and not isinstance(version, bool):
+                    from .models import NirfIdentity
+                    nirf_subject = NirfIdentity.objects.filter(
+                        user_id=refresh.get("user_id"), session_version=version,
+                    ).values_list("subject", flat=True).first()
+                refresh.blacklist()
             except (TokenError, AttributeError) as exc:
                 # Already expired, already blacklisted or malformed - the
                 # session is dead either way, so logout still succeeds.
                 logger.debug("Logout could not blacklist refresh token: %s", exc)
+
+        if nirf_subject:
+            try:
+                from .tasks import report_nirf_sign_out
+                report_nirf_sign_out.delay(nirf_subject)
+            except Exception:
+                logger.warning("NIRF sign-out report could not be queued")
 
         response = Response(
             {"detail": "Successfully logged out."},

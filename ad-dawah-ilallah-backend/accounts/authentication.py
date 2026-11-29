@@ -1,6 +1,7 @@
 from django.conf import settings
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
+from .nirf_access import restrict_pending_staff, validate_nirf_session
 
 
 class CookieJWTAuthentication(JWTAuthentication):
@@ -18,7 +19,10 @@ class CookieJWTAuthentication(JWTAuthentication):
 
         try:
             validated_token = self.get_validated_token(raw_token)
-            return self.get_user(validated_token), validated_token
+            user = self.get_user(validated_token)
+            validate_nirf_session(validated_token)
+            restrict_pending_staff(user, request.path)
+            return user, validated_token
         except (InvalidToken, TokenError):
             # A malformed / expired / tampered cookie means "not authenticated",
             # not a server error.

@@ -26,7 +26,8 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { NotificationBell } from "@/components/engagement/notification-bell";
-import { HOME_ITEM, matchNavItem } from "@/lib/navigation/app-nav";
+import { HOME_ITEM, matchNavItem, isPendingNirfStaff } from "@/lib/navigation/app-nav";
+import { useAuthStore } from "@/store/auth-store";
 
 const LOCALE_LABELS: Record<string, string> = { en: "English", bn: "বাংলা" };
 
@@ -139,6 +140,7 @@ function ThemeMenu() {
 
 export function AppTopbar() {
   const t = useTranslations("app.shell");
+  const user = useAuthStore((state) => state.user);
 
   return (
     <header
@@ -149,7 +151,7 @@ export function AppTopbar() {
       <Separator orientation="vertical" className="mr-1 data-[orientation=vertical]:h-5" />
       <Crumbs />
       <div className="ml-auto flex items-center gap-0.5">
-        <NotificationBell />
+        {user && !isPendingNirfStaff(user) && <NotificationBell />}
         <LocaleMenu />
         <ThemeMenu />
       </div>

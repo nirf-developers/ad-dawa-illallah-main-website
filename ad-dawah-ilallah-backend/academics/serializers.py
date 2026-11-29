@@ -7,7 +7,7 @@ from academics.models import AcademicTerm, Course, CourseInstructor, CourseOffer
     WeeklyRoutine, RoutineSlot, ClassSession, Attendance, Assignment, AssignmentSubmission, Assessment, \
     AssessmentResult, CourseResult
 from accounts.models import User
-from accounts.scoping import is_platform_admin, same_institution
+from accounts.scoping import is_platform_admin, same_institution, nirf_global_view_scope
 from files.models import FileUpload
 from files.urls_helpers import file_download_url
 
@@ -31,7 +31,8 @@ class InstitutionScopedMixin:
 
     def _lock_institution_field(self):
         caller = self._caller()
-        if "institution" in self.fields and not is_platform_admin(caller):
+        globally_scoped = nirf_global_view_scope(self.context.get("request"), self.context.get("view"))
+        if "institution" in self.fields and not is_platform_admin(caller) and not globally_scoped:
             self.fields["institution"].read_only = True
             self.fields["institution"].required = False
 
@@ -39,7 +40,8 @@ class InstitutionScopedMixin:
         caller = self._caller()
         if caller is None:
             return
-        if not same_institution(caller, institution_id):
+        globally_scoped = nirf_global_view_scope(self.context.get("request"), self.context.get("view"))
+        if not same_institution(caller, institution_id) and not globally_scoped:
             raise serializers.ValidationError(
                 {field: "This object belongs to another institution."}
             )

@@ -138,10 +138,15 @@ export function EditProfileDialog({ open, onOpenChange }: EditProfileDialogProps
           <Tabs defaultValue="profile" className="w-full">
             <TabsList className="w-full">
               <TabsTrigger value="profile" className="flex-1">{t("tab_profile")}</TabsTrigger>
-              <TabsTrigger value="password" className="flex-1">{t("tab_password")}</TabsTrigger>
+              {(!user.is_nirf_staff || user.has_local_password) && (
+                <TabsTrigger value="password" className="flex-1">{t("tab_password")}</TabsTrigger>
+              )}
             </TabsList>
 
             <TabsContent value="profile" className="space-y-4 pt-2">
+              {user.is_nirf_staff && !user.has_local_password && (
+                <p className="text-xs text-muted-foreground">{t("nirf_password_hint")}</p>
+              )}
               <div className="flex flex-col items-center gap-2">
                 <div className="relative">
                   <Avatar className="h-20 w-20">

@@ -10,7 +10,7 @@ from rest_framework.response import Response
 from academics.models import AcademicTerm, Course, CourseOffering, CourseEnrollment, WeeklyRoutine, RoutineSlot, \
     ClassSession, Attendance, Assignment, AssignmentSubmission, Assessment, AssessmentResult, CourseResult
 from accounts.permissions import HasPermissionCode
-from accounts.scoping import user_scope, SCOPE_ALL, SCOPE_LEARNER
+from accounts.scoping import user_scope, SCOPE_ALL, SCOPE_LEARNER, nirf_global_view_scope
 from academics.permissions import IsCourseOfferingInstructor
 from .serializers import AcademicTermSerializer, CourseSerializer, CourseOfferingSerializer, \
     CourseEnrollmentSerializer, WeeklyRoutineSerializer, RoutineSlotSerializer, GenerateSessionsSerializer, \
@@ -37,6 +37,12 @@ def _resolve_institution(user, serializer):
             {"institution": "Your account is not assigned to an institution."}
         )
     return user.institution
+
+
+def _request_scope(view):
+    if nirf_global_view_scope(view.request, view):
+        return SCOPE_ALL
+    return user_scope(view.request.user)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -134,7 +140,7 @@ class AcademicTermViewSet(ModelViewSet):
         user = self.request.user
 
         # platform admins see all
-        scope = user_scope(user)
+        scope = _request_scope(self)
         if scope == SCOPE_ALL:
             return AcademicTerm.objects.all()
 
@@ -190,7 +196,7 @@ class CourseViewSet(ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        scope = user_scope(user)
+        scope = _request_scope(self)
         if scope == SCOPE_ALL:
             return Course.objects.all().prefetch_related("instructors")
 
@@ -230,7 +236,7 @@ class CourseOfferingViewSet(ModelViewSet):
     def get_queryset(self):
         user = self.request.user
 
-        scope = user_scope(user)
+        scope = _request_scope(self)
         if scope == SCOPE_ALL:
             return CourseOffering.objects.select_related(
                 "course", "academic_term"
@@ -281,7 +287,7 @@ class CourseEnrollmentViewSet(ModelViewSet):
         user = self.request.user
 
         # Platform admin → everything
-        scope = user_scope(user)
+        scope = _request_scope(self)
         if scope == SCOPE_ALL:
             return CourseEnrollment.objects.select_related(
                 "student",
@@ -355,7 +361,7 @@ class WeeklyRoutineViewSet(ModelViewSet):
             "slots", "slots__course_offering", "slots__course_offering__course"
         )
 
-        scope = user_scope(user)
+        scope = _request_scope(self)
         if scope == SCOPE_ALL:
             return qs
 
@@ -443,7 +449,7 @@ class RoutineSlotViewSet(ModelViewSet):
         if weekly_routine_id:
             qs = qs.filter(weekly_routine_id=weekly_routine_id)
 
-        scope = user_scope(user)
+        scope = _request_scope(self)
         if scope == SCOPE_ALL:
             return qs
 
@@ -505,7 +511,7 @@ class ClassSessionViewSet(ModelViewSet):
     def get_queryset(self):
         user = self.request.user
 
-        scope = user_scope(user)
+        scope = _request_scope(self)
         if scope == SCOPE_ALL:
             return ClassSession.objects.select_related(
                 "course_offering"
@@ -559,7 +565,7 @@ class AttendanceViewSet(ModelViewSet):
         user = self.request.user
 
         # Platform admin → everything
-        scope = user_scope(user)
+        scope = _request_scope(self)
         if scope == SCOPE_ALL:
             return Attendance.objects.select_related(
                 "student",
@@ -623,7 +629,7 @@ class AssignmentViewSet(ModelViewSet):
     def get_queryset(self):
         user = self.request.user
 
-        scope = user_scope(user)
+        scope = _request_scope(self)
         if scope == SCOPE_ALL:
             return Assignment.objects.select_related("course_offering")
 
@@ -676,7 +682,7 @@ class AssignmentSubmissionViewSet(ModelViewSet):
     def get_queryset(self):
         user = self.request.user
 
-        scope = user_scope(user)
+        scope = _request_scope(self)
         if scope == SCOPE_ALL:
             return AssignmentSubmission.objects.select_related(
                 "student", "assignment"
@@ -731,7 +737,7 @@ class AssessmentViewSet(ModelViewSet):
     def get_queryset(self):
         user = self.request.user
 
-        scope = user_scope(user)
+        scope = _request_scope(self)
         if scope == SCOPE_ALL:
             return Assessment.objects.all()
 
@@ -784,7 +790,7 @@ class AssessmentResultViewSet(ModelViewSet):
     def get_queryset(self):
         user = self.request.user
 
-        scope = user_scope(user)
+        scope = _request_scope(self)
         if scope == SCOPE_ALL:
             return AssessmentResult.objects.select_related(
                 "assessment", "enrollment"
@@ -838,7 +844,7 @@ class CourseResultViewSet(ModelViewSet):
     def get_queryset(self):
         user = self.request.user
 
-        scope = user_scope(user)
+        scope = _request_scope(self)
         if scope == SCOPE_ALL:
             return CourseResult.objects.all()
 

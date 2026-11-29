@@ -19,6 +19,7 @@ import { useAuthStore } from "@/store/auth-store";
 import { apiClient } from "@/lib/api-client";
 import { EditProfileDialog } from "@/components/account/edit-profile-dialog";
 import { safeImageSrc } from "@/lib/utils";
+import { loginPathForPortal, rememberedLoginPortal } from "@/lib/auth-portal";
 
 export function initials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -37,7 +38,7 @@ export function UserMenu() {
   if (!user) return null;
 
   const name = user.full_name || user.username;
-  const secondary = user.email || `@${user.username}`;
+  const secondary = user.email || (user.nirf_staff_id ? `NIRF · ${user.nirf_staff_id}` : `@${user.username}`);
 
   const handleLogout = async () => {
     setSigningOut(true);
@@ -48,7 +49,7 @@ export function UserMenu() {
     } finally {
       logout();
       // Full navigation so every in-memory cache (stores, queries) is dropped.
-      window.location.assign(`/${locale}/login`);
+      window.location.assign(`/${locale}${loginPathForPortal(rememberedLoginPortal())}`);
     }
   };
 

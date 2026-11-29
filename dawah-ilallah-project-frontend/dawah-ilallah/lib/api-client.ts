@@ -2,6 +2,7 @@ import axios, { type AxiosRequestConfig } from "axios";
 import { useAuthStore } from "@/store/auth-store";
 import { API_BASE_URL } from "@/lib/config";
 import { routing } from "@/i18n/routing";
+import { loginPathForPortal, rememberedLoginPortal, STAFF_LOGIN_PATH } from "@/lib/auth-portal";
 
 /**
  * Shared Axios client for the backend API.
@@ -86,10 +87,10 @@ apiClient.interceptors.response.use(
           const locale = (routing.locales as readonly string[]).includes(seg)
             ? seg
             : routing.defaultLocale;
-          const alreadyOnLogin = pathname.includes("/login");
+          const alreadyOnLogin = pathname.includes("/login") || pathname.includes(STAFF_LOGIN_PATH);
 
           if (!alreadyOnLogin) {
-            window.location.href = `/${locale}/login`;
+            window.location.href = `/${locale}${loginPathForPortal(rememberedLoginPortal())}`;
           }
         }
 

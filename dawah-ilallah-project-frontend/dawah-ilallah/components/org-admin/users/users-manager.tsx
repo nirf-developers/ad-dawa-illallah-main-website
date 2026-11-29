@@ -262,7 +262,9 @@ export function UsersManager() {
                             {u.full_name}
                             {isMe ? <span className="ml-2 text-xs font-normal text-muted-foreground">{t("you")}</span> : null}
                           </p>
-                          <p className="truncate text-xs text-muted-foreground">@{u.username}</p>
+                          <p className="truncate text-xs text-muted-foreground">
+                            {u.is_nirf_staff ? `NIRF · ${u.nirf_staff_id || u.username}` : `@${u.username}`}
+                          </p>
                         </div>
                       </div>
                     </TableCell>
@@ -278,6 +280,8 @@ export function UsersManager() {
                               {n}
                             </StatusBadge>
                           ))
+                        ) : u.is_nirf_staff ? (
+                          <StatusBadge tone="neutral" dot={false}>{t("nirf_pending")}</StatusBadge>
                         ) : (
                           <span className="text-sm text-muted-foreground">—</span>
                         )}

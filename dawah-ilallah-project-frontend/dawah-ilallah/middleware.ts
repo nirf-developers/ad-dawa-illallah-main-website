@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
+import { STAFF_LOGIN_PATH } from "./lib/auth-portal";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -17,6 +18,7 @@ const PUBLIC_PREFIXES = [
   "/course",
   "/news-page",
   "/login",
+  STAFF_LOGIN_PATH,
   "/create-account",
   "/forgot-password",
   "/reset-password",
@@ -25,12 +27,12 @@ const PUBLIC_PREFIXES = [
 
 function getLocaleFromPathname(pathname: string) {
   const seg = pathname.split("/")[1] ?? "";
-  return routing.locales.includes(seg as any) ? seg : routing.defaultLocale;
+  return routing.locales.some((locale) => locale === seg) ? seg : routing.defaultLocale;
 }
 
 function stripLocale(pathname: string) {
   const seg = pathname.split("/")[1] ?? "";
-  if (routing.locales.includes(seg as any)) {
+  if (routing.locales.some((locale) => locale === seg)) {
     return pathname.replace(`/${seg}`, "") || "/";
   }
   return pathname;
@@ -47,6 +49,8 @@ function isAuthPage(pathname: string) {
   return (
     p === "/login" ||
     p.startsWith("/login/") ||
+    p === STAFF_LOGIN_PATH ||
+    p.startsWith(`${STAFF_LOGIN_PATH}/`) ||
     p === "/create-account" ||
     p.startsWith("/create-account/")
   );
@@ -69,7 +73,10 @@ export default function middleware(req: NextRequest) {
     if (!authFlag) {
       const locale = getLocaleFromPathname(pathname);
       const url = req.nextUrl.clone();
-      url.pathname = `/${locale}/login`;
+      const loginPath = req.cookies.get("emaktab_portal")?.value === "staff"
+        ? STAFF_LOGIN_PATH
+        : "/login";
+      url.pathname = `/${locale}${loginPath}`;
       url.searchParams.set("next", pathname);
       return NextResponse.redirect(url);
     }

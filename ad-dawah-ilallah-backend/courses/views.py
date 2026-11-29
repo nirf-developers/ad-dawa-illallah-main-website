@@ -6,7 +6,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 
-from accounts.scoping import is_platform_admin
+from accounts.scoping import has_nirf_global_scope, is_platform_admin
 
 from courses.models import Module, CourseContent
 from courses.permissions import IsActiveEnrolledOrAdmin, _is_admin, _can_manage_course
@@ -18,7 +18,7 @@ from courses.serializers import (
 
 def _scope_to_manager_institution(queryset, user, course_path):
     """Course managers only see their own institution's course content."""
-    if is_platform_admin(user):
+    if is_platform_admin(user) or has_nirf_global_scope(user, "COURSES_MANAGE"):
         return queryset
     return queryset.filter(**{f"{course_path}__institution_id": user.institution_id})
 

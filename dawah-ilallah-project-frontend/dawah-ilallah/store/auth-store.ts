@@ -17,6 +17,10 @@ export type User = {
   /** Effective permission codes from the API, e.g. "USER_MANAGEMENT". */
   permission_codes?: string[];
   is_super_admin?: boolean;
+  is_staff?: boolean;
+  is_nirf_staff?: boolean;
+  nirf_staff_id?: string | null;
+  has_local_password?: boolean;
   is_active: boolean;
 };
 

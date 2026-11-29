@@ -11,7 +11,7 @@ from rest_framework.views import APIView
 
 from academics.models import Course, CourseEnrollment, CourseOffering
 from courses.models import CourseContent
-from accounts.scoping import is_platform_admin, same_institution
+from accounts.scoping import has_nirf_global_scope, is_platform_admin, same_institution
 from analytics.audit import log_action
 from engagement.services import notify
 
@@ -324,7 +324,7 @@ class CertificateViewSet(viewsets.ReadOnlyModelViewSet):
         mine = self.request.query_params.get("mine") in ("1", "true")
         if not self._manager() or (self.action == "list" and mine):
             return qs.filter(student=user)
-        if not is_platform_admin(user):
+        if not (is_platform_admin(user) or has_nirf_global_scope(user, "CERTIFICATES_MANAGE")):
             scope = Q(student=user)
             if user.institution_id:
                 scope |= Q(institution_id=user.institution_id)
@@ -343,7 +343,7 @@ class CertificateViewSet(viewsets.ReadOnlyModelViewSet):
 
     def _offering(self, offering_id):
         offering = get_object_or_404(CourseOffering.objects.select_related("course"), pk=offering_id)
-        if not same_institution(self.request.user, offering.institution_id):
+        if not (same_institution(self.request.user, offering.institution_id) or has_nirf_global_scope(self.request.user, "CERTIFICATES_MANAGE")):
             raise PermissionDenied("This course offering belongs to another institution.")
         return offering
 
@@ -415,7 +415,7 @@ class CertificateViewSet(viewsets.ReadOnlyModelViewSet):
         if d.get("enrollments"):
             qs = qs.filter(pk__in=d["enrollments"])
         enrollments = list(qs)
-        if not is_platform_admin(request.user):
+        if not (is_platform_admin(request.user) or has_nirf_global_scope(request.user, "CERTIFICATES_MANAGE")):
             if any(e.course_offering.institution_id != request.user.institution_id for e in enrollments):
                 raise PermissionDenied("Some enrollments belong to another institution.")
 
@@ -459,7 +459,7 @@ class CertificateViewSet(viewsets.ReadOnlyModelViewSet):
     def revoke(self, request, pk=None):
         self._require_manager()
         cert = self.get_object()
-        if not same_institution(request.user, cert.institution_id):
+        if not (same_institution(request.user, cert.institution_id) or has_nirf_global_scope(request.user, "CERTIFICATES_MANAGE")):
             raise PermissionDenied("This certificate belongs to another institution.")
         ser = RevokeSerializer(data=request.data)
         ser.is_valid(raise_exception=True)

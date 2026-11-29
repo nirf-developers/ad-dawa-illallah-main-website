@@ -11,7 +11,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from accounts.permissions import HasPermissionCode
-from accounts.scoping import is_platform_admin
+from accounts.scoping import has_nirf_global_scope, is_platform_admin
 from analytics.audit import log_action
 from engagement.services import notify
 from files.models import FileUpload
@@ -327,7 +327,7 @@ class QuestionViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user = self.request.user
         banks = QuestionBank.objects.all()
-        if not is_platform_admin(user):
+        if not (is_platform_admin(user) or has_nirf_global_scope(user, "EXAM_MANAGE")):
             banks = banks.filter(institution_id=user.institution_id) if user.institution_id else banks.none()
         qs = Question.objects.filter(
             Q(exam__in=services.staff_exam_queryset(user)) | Q(bank__in=banks)
@@ -369,7 +369,7 @@ class QuestionViewSet(viewsets.ModelViewSet):
     def copy_to_bank(self, request, pk=None):
         source = self.get_object()
         bank = get_object_or_404(QuestionBank, pk=request.data.get("bank"))
-        if not is_platform_admin(request.user) and bank.institution_id != request.user.institution_id:
+        if not (is_platform_admin(request.user) or has_nirf_global_scope(request.user, "EXAM_MANAGE")) and bank.institution_id != request.user.institution_id:
             raise PermissionDenied("This bank belongs to another institution.")
         clone = services.copy_question(source, bank=bank, order=services.next_question_order(bank=bank))
         return Response(QuestionSerializer(clone).data, status=status.HTTP_201_CREATED)
@@ -384,7 +384,7 @@ class QuestionBankViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user = self.request.user
         qs = QuestionBank.objects.select_related("course").annotate(question_count=Count("questions"))
-        if not is_platform_admin(user):
+        if not (is_platform_admin(user) or has_nirf_global_scope(user, "EXAM_MANAGE")):
             if not user.institution_id:
                 return qs.none()
             qs = qs.filter(institution_id=user.institution_id)

@@ -22,7 +22,7 @@ from academics.models import (
     Assignment, AssignmentSubmission, Attendance, ClassSession, CourseEnrollment,
     CourseInstructor, CourseOffering,
 )
-from accounts.scoping import is_platform_admin
+from accounts.scoping import has_nirf_global_scope, is_platform_admin
 
 # Thresholds for the at-risk flag (shared by roster + dashboard).
 AT_RISK_ATTENDANCE = 75.0
@@ -68,9 +68,9 @@ def taught_offerings(user):
     ).distinct()
 
 
-def institution_offerings(user, institution_id=None):
+def institution_offerings(user, institution_id=None, global_permission=None):
     qs = CourseOffering.objects.all()
-    if is_platform_admin(user):
+    if is_platform_admin(user) or (global_permission and has_nirf_global_scope(user, global_permission)):
         return qs.filter(institution_id=institution_id) if institution_id else qs
     if user.institution_id is None:
         return qs.none()
@@ -80,12 +80,12 @@ def institution_offerings(user, institution_id=None):
 def offerings_for(user, include_all=False):
     """Teaching scope: taught offerings, or the whole institution for course managers asking for it."""
     if include_all and can_manage_courses(user):
-        return institution_offerings(user)
+        return institution_offerings(user, global_permission="COURSES_MANAGE")
     return taught_offerings(user)
 
 
 def can_view_offering(user, offering):
-    if is_platform_admin(user):
+    if is_platform_admin(user) or has_nirf_global_scope(user, "COURSES_MANAGE"):
         return True
     if offering.primary_educator_id == user.id or offering.coordinator_id == user.id:
         return True

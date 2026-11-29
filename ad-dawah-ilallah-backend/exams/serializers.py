@@ -3,7 +3,7 @@ from decimal import Decimal
 from django.db import transaction
 from rest_framework import serializers
 
-from accounts.scoping import same_institution
+from accounts.scoping import has_nirf_global_scope, same_institution
 from files.models import FileUpload
 
 from . import services
@@ -84,7 +84,7 @@ class QuestionSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError({"bank": "A question cannot be moved to another bank."})
         if exam is not None and not services.can_author(user, exam):
             raise serializers.ValidationError({"exam": "You cannot edit this exam."})
-        if bank is not None and not same_institution(user, bank.institution_id):
+        if bank is not None and not (same_institution(user, bank.institution_id) or has_nirf_global_scope(user, "EXAM_MANAGE")):
             raise serializers.ValidationError({"bank": "This bank belongs to another institution."})
         if section is not None and (exam is None or section.exam_id != exam.pk):
             raise serializers.ValidationError({"section": "Section belongs to another exam."})
@@ -196,7 +196,7 @@ class QuestionBankSerializer(serializers.ModelSerializer):
 
     def validate_course(self, course):
         user = _user(self.context)
-        if course is not None and not same_institution(user, course.institution_id):
+        if course is not None and not (same_institution(user, course.institution_id) or has_nirf_global_scope(user, "EXAM_MANAGE")):
             raise serializers.ValidationError("This course belongs to another institution.")
         return course
 
@@ -241,7 +241,7 @@ class ExamSerializer(serializers.ModelSerializer):
 
     def validate_course_offering(self, offering):
         user = _user(self.context)
-        if not same_institution(user, offering.institution_id):
+        if not (same_institution(user, offering.institution_id) or has_nirf_global_scope(user, "EXAM_MANAGE")):
             raise serializers.ValidationError("This offering belongs to another institution.")
         if not services.can_work_on_offering(user, offering, services.AUTHOR_PERMISSION):
             raise serializers.ValidationError("You cannot create exams for this offering.")

@@ -5,7 +5,7 @@ from django.db import transaction
 from django.db.models import Count, F, Max, Q
 from django.utils import timezone
 
-from accounts.scoping import is_platform_admin
+from accounts.scoping import has_nirf_global_scope, is_platform_admin
 from courses.models import CourseContent
 
 from .models import Certificate, LearningActivity, LessonProgress
@@ -29,7 +29,7 @@ def active_course_ids(user):
 
 
 def can_manage_course(user, course) -> bool:
-    if is_platform_admin(user):
+    if is_platform_admin(user) or has_nirf_global_scope(user, COURSES_MANAGE_PERMISSION):
         return True
     return (
         user.has_permission_code(COURSES_MANAGE_PERMISSION)
@@ -63,7 +63,7 @@ def course_access(user, course):
 def accessible_contents(user):
     """Lessons the user may open: enrolled courses + free previews of published courses."""
     qs = CourseContent.objects.select_related("module__course")
-    if is_platform_admin(user):
+    if is_platform_admin(user) or has_nirf_global_scope(user, COURSES_MANAGE_PERMISSION):
         return qs
     q = Q(module__course_id__in=active_course_ids(user)) | Q(is_free=True, module__course__is_published=True)
     if user.has_permission_code(COURSES_MANAGE_PERMISSION) and user.institution_id:

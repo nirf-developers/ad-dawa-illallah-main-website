@@ -15,7 +15,7 @@ from rest_framework.views import APIView
 
 from academics.models import Attendance, CourseEnrollment, CourseOffering
 from accounts.permissions import HasPermissionCode
-from accounts.scoping import is_platform_admin
+from accounts.scoping import has_nirf_global_scope, is_platform_admin
 
 from . import services as svc
 from .models import AuditLog
@@ -149,7 +149,15 @@ class GradingQueueView(APIView):
         # with ?all=1, and do so automatically when they teach nothing.
         offerings = svc.taught_offerings(user)
         scope = "mine"
-        if svc.can_manage_courses(user) and (
+        if has_nirf_global_scope(user, "ASSIGNMENTS_GRADE", "EXAMS_GRADE", "COURSES_MANAGE"):
+            # grading_queue_items filters assignment/exam types by the
+            # caller's actual permissions.
+            offerings = svc.institution_offerings(user, global_permission=next(
+                code for code in ("ASSIGNMENTS_GRADE", "EXAMS_GRADE", "COURSES_MANAGE")
+                if user.has_permission_code(code)
+            ))
+            scope = "all"
+        elif svc.can_manage_courses(user) and (
             request.query_params.get("all", "").lower() in TRUTHY or not offerings.exists()
         ):
             offerings = svc.institution_offerings(user)
@@ -226,7 +234,7 @@ class OverviewView(APIView):
     def get(self, request):
         user = request.user
         institution_id = None
-        if is_platform_admin(user):
+        if is_platform_admin(user) or has_nirf_global_scope(user, "ANALYTICS_VIEW"):
             institution_id = _int_param(request, "institution")
         elif user.institution_id is None:
             raise PermissionDenied("Your account is not assigned to an institution.")
@@ -238,7 +246,7 @@ class OverviewView(APIView):
         prev_start = start - datetime.timedelta(days=days)
         prev_start_date = start_date - datetime.timedelta(days=days)
 
-        offerings = svc.institution_offerings(user, institution_id)
+        offerings = svc.institution_offerings(user, institution_id, global_permission="ANALYTICS_VIEW")
         enrollments = CourseEnrollment.objects.filter(course_offering__in=offerings)
         attendance = Attendance.objects.filter(class_session__course_offering__in=offerings)
 
@@ -412,7 +420,7 @@ class AuditLogQuerysetMixin:
     def base_queryset(self):
         user = self.request.user
         qs = AuditLog.objects.select_related("actor", "institution")
-        if is_platform_admin(user):
+        if is_platform_admin(user) or has_nirf_global_scope(user, "SYSTEM_VIEW_AUDIT_LOGS"):
             inst = _int_param(self.request, "institution")
             return qs.filter(institution_id=inst) if inst else qs
         if user.institution_id is None:

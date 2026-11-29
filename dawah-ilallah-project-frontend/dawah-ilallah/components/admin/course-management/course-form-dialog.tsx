@@ -6,6 +6,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import type { Course } from "@/lib/api/courses";
+import { apiClient } from "@/lib/api-client";
 import { useSaveCourse } from "@/lib/queries/academics";
 import { useAuthStore } from "@/store/auth-store";
 import { useInstitutionStore } from "@/store/institution-store";
@@ -98,14 +99,19 @@ export function CourseFormDialog({
   const save = useSaveCourse();
   const [form, setForm] = useState<Form>(empty);
   const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
-  const needsInstitution = !!user?.is_super_admin;
+  const needsInstitution = !!(user?.is_super_admin || user?.is_nirf_staff);
+  const [academicInstitutions, setAcademicInstitutions] = useState<{ id: number; name: string }[]>([]);
 
   useEffect(() => {
     if (!open) return;
-    if (needsInstitution) fetchInstitutionOptions();
+    if (user?.is_nirf_staff && !user.is_super_admin) {
+      apiClient.get<{ id: number; name: string }[]>("/institutions/institutions/academic-options/")
+        .then(({ data }) => setAcademicInstitutions(data))
+        .catch(() => setAcademicInstitutions([]));
+    } else if (needsInstitution) fetchInstitutionOptions();
     setForm(course ? fromCourse(course) : { ...empty, institution: user?.institution ? String(user.institution) : "" });
     setErrors({});
-  }, [open, course, needsInstitution, fetchInstitutionOptions, user?.institution]);
+  }, [open, course, needsInstitution, fetchInstitutionOptions, user?.institution, user?.is_nirf_staff, user?.is_super_admin]);
 
   const set = <K extends keyof Form>(key: K, value: Form[K]) => setForm((f) => ({ ...f, [key]: value }));
 
@@ -128,7 +134,7 @@ export function CourseFormDialog({
       await save.mutateAsync({
         id: course?.id,
         payload: {
-          institution: Number(form.institution) || user?.institution || 1,
+          institution: Number(form.institution) || user?.institution || (user?.is_nirf_staff ? 0 : 1),
           code: form.code.trim().toUpperCase(),
           title: form.title.trim(),
           description: form.description,
@@ -179,7 +185,7 @@ export function CourseFormDialog({
                     <SelectValue placeholder={isOptionsLoading ? tc("loading") : t("field_institution_placeholder")} />
                   </SelectTrigger>
                   <SelectContent>
-                    {institutionOptions?.map((inst) => (
+                    {(user?.is_nirf_staff && !user.is_super_admin ? academicInstitutions : institutionOptions)?.map((inst) => (
                       <SelectItem key={inst.id} value={String(inst.id)}>
                         {inst.name}
                       </SelectItem>

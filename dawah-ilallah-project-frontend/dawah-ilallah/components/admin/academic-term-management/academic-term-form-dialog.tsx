@@ -6,17 +6,19 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import type { AcademicTerm } from "@/lib/api/academic-terms";
+import { apiClient } from "@/lib/api-client";
 import { useSaveTerm } from "@/lib/queries/academics";
 import { useAuthStore } from "@/store/auth-store";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Field, fieldAria } from "@/components/academics-admin/list-parts";
 import { apiErrorMessage, apiFieldErrors } from "@/components/academics-admin/utils";
 
-type Form = { name: string; start_date: string; end_date: string; is_current: boolean };
-const empty: Form = { name: "", start_date: "", end_date: "", is_current: false };
+type Form = { institution: string; name: string; start_date: string; end_date: string; is_current: boolean };
+const empty: Form = { institution: "", name: "", start_date: "", end_date: "", is_current: false };
 
 export function AcademicTermFormDialog({
   open,
@@ -32,15 +34,23 @@ export function AcademicTermFormDialog({
   const save = useSaveTerm();
   const [form, setForm] = useState<Form>(empty);
   const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
+  const [institutions, setInstitutions] = useState<{ id: number; name: string }[]>([]);
+  const chooseInstitution = !!user?.is_nirf_staff && !user.is_super_admin;
 
   useEffect(() => {
     if (!open) return;
-    setForm(term ? { name: term.name, start_date: term.start_date, end_date: term.end_date, is_current: term.is_current } : empty);
+    setForm(term ? { institution: String(term.institution), name: term.name, start_date: term.start_date, end_date: term.end_date, is_current: term.is_current } : empty);
     setErrors({});
-  }, [open, term]);
+    if (chooseInstitution) {
+      apiClient.get<{ id: number; name: string }[]>("/institutions/institutions/academic-options/")
+        .then(({ data }) => setInstitutions(data))
+        .catch(() => setInstitutions([]));
+    }
+  }, [open, term, chooseInstitution]);
 
   const validate = (): boolean => {
     const e: Partial<Record<keyof Form, string>> = {};
+    if (chooseInstitution && !form.institution) e.institution = t("validation.required");
     if (!form.name.trim()) e.name = t("validation.required");
     if (!form.start_date) e.start_date = t("validation.required");
     if (!form.end_date) e.end_date = t("validation.required");
@@ -61,7 +71,7 @@ export function AcademicTermFormDialog({
           end_date: form.end_date,
           is_current: form.is_current,
           // The server sets the institution for institution staff; platform admins keep the term's own.
-          institution: term?.institution ?? user?.institution ?? 1,
+          institution: chooseInstitution ? Number(form.institution) : term?.institution ?? user?.institution ?? 1,
         },
       });
       toast.success(term ? t("terms.toast_updated") : t("terms.toast_created"));
@@ -80,6 +90,19 @@ export function AcademicTermFormDialog({
             <DialogTitle>{term ? t("terms.edit_title") : t("terms.create_title")}</DialogTitle>
             <DialogDescription>{t("common.required_hint")}</DialogDescription>
           </DialogHeader>
+
+          {chooseInstitution && (
+            <Field id="term-institution" label={t("courses.field_institution")} required error={errors.institution}>
+              <Select value={form.institution} onValueChange={(value) => setForm({ ...form, institution: value })}>
+                <SelectTrigger id="term-institution" className="w-full" aria-invalid={!!errors.institution}>
+                  <SelectValue placeholder={t("courses.field_institution_placeholder")} />
+                </SelectTrigger>
+                <SelectContent>
+                  {institutions.map((institution) => <SelectItem key={institution.id} value={String(institution.id)}>{institution.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </Field>
+          )}
 
           <Field id="term-name" label={t("terms.field_name")} required error={errors.name}>
             <Input

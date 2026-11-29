@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { Skeleton } from "@/components/ui/skeleton";
 import { routing } from "@/i18n/routing";
+import { loginPathForPortal, rememberedLoginPortal } from "@/lib/auth-portal";
 
 function getLocaleFromPathname(pathname: string) {
   const seg = pathname.split("/")[1] ?? "";
@@ -29,7 +30,7 @@ export function RequireAuth({ children }: RequireAuthProps) {
 
     const locale = getLocaleFromPathname(pathname || "/");
     const nextParam = encodeURIComponent(pathname || `/${locale}`);
-    router.replace(`/${locale}/login?next=${nextParam}`);
+    router.replace(`/${locale}${loginPathForPortal(rememberedLoginPortal())}?next=${nextParam}`);
   }, [hasCheckedAuth, isAuthenticated, loading, pathname, router]);
 
   if (!hasCheckedAuth || loading) {

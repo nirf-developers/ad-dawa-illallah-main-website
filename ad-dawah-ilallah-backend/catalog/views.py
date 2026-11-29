@@ -13,7 +13,7 @@ from rest_framework.response import Response
 
 from academics.models import CourseOffering
 from accounts.models import User
-from accounts.scoping import is_platform_admin
+from accounts.scoping import has_nirf_global_scope, is_platform_admin
 from analytics.audit import log_action
 from files.models import FileUpload
 
@@ -35,9 +35,9 @@ def _has(user, *codes):
     return bool(user and user.is_authenticated and any(user.has_permission_code(c) for c in codes))
 
 
-def _institution_filter(qs, user, field="institution"):
+def _institution_filter(qs, user, field="institution", global_codes=()):
     """Platform admins see everything; everyone else only their own institution."""
-    if is_platform_admin(user):
+    if is_platform_admin(user) or has_nirf_global_scope(user, *global_codes):
         return qs
     if not user.institution_id:
         return qs.none()
@@ -45,7 +45,7 @@ def _institution_filter(qs, user, field="institution"):
 
 
 def _caller_institution(user, chosen=None):
-    if chosen is not None and is_platform_admin(user):
+    if chosen is not None and (is_platform_admin(user) or has_nirf_global_scope(user, ENROLLMENT_REVIEW, BILLING_RECORD)):
         return chosen
     if user.institution_id is None:
         raise ValidationError({"institution": "Your account is not assigned to an institution."})
@@ -132,7 +132,7 @@ class ListingManageViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         qs = CourseListing.objects.select_related("course", "public_course").prefetch_related("offerings")
-        return _institution_filter(qs, self.request.user).order_by("-featured", "order", "id")
+        return _institution_filter(qs, self.request.user, global_codes=(CATALOG_MANAGE,)).order_by("-featured", "order", "id")
 
     def perform_create(self, serializer):
         course = serializer.validated_data["course"]
@@ -157,7 +157,7 @@ class ListingManageViewSet(viewsets.ModelViewSet):
         """Courses (with their batches) the caller may list - avoids needing COURSES_VIEW."""
         from academics.models import Course
 
-        courses = _institution_filter(Course.objects.all(), request.user).prefetch_related("offerings__academic_term")
+        courses = _institution_filter(Course.objects.all(), request.user, global_codes=(CATALOG_MANAGE,)).prefetch_related("offerings__academic_term")
         listed = dict(CourseListing.objects.values_list("course_id", "id"))
         return Response([
             {
@@ -186,10 +186,10 @@ class PaymentInstructionViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user = self.request.user
         qs = PaymentInstruction.objects.all()
-        if is_platform_admin(user) and self.request.query_params.get("institution"):
+        if (is_platform_admin(user) or has_nirf_global_scope(user, CATALOG_MANAGE)) and self.request.query_params.get("institution"):
             qs = qs.filter(institution_id=self.request.query_params["institution"])
         else:
-            qs = _institution_filter(qs, user)
+            qs = _institution_filter(qs, user, global_codes=(CATALOG_MANAGE,))
         if not _has(user, CATALOG_MANAGE) or self.request.query_params.get("active") == "1":
             qs = qs.filter(is_active=True)
         return qs
@@ -218,7 +218,7 @@ class CouponViewSet(viewsets.ModelViewSet):
     search_fields = ["code", "description"]
 
     def get_queryset(self):
-        return _institution_filter(Coupon.objects.select_related("listing"), self.request.user)
+        return _institution_filter(Coupon.objects.select_related("listing"), self.request.user, global_codes=(CATALOG_MANAGE,))
 
     def perform_create(self, serializer):
         obj = serializer.save(institution=_caller_institution(self.request.user), created_by=self.request.user)
@@ -287,7 +287,7 @@ class EnrollmentRequestViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
             "course_offering__academic_term", "reviewed_by", "institution",
         ).prefetch_related("payments", "payments__student", "payments__recorded_by", "payments__verified_by")
         if self._is_staff_view() or self.action in ("approve", "reject", "bulk_approve"):
-            qs = _institution_filter(qs, user)
+            qs = _institution_filter(qs, user, global_codes=(ENROLLMENT_REVIEW,))
         else:
             qs = qs.filter(student=user)
         p = self.request.query_params
@@ -359,7 +359,7 @@ class EnrollmentRequestViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
     def summary(self, request):
         if not _has(request.user, ENROLLMENT_REVIEW):
             raise PermissionDenied()
-        qs = _institution_filter(EnrollmentRequest.objects.all(), request.user)
+        qs = _institution_filter(EnrollmentRequest.objects.all(), request.user, global_codes=(ENROLLMENT_REVIEW,))
         counts = dict(qs.values_list("status").annotate(n=Count("id")))
         awaiting = qs.filter(status="pending", payments__status=ManualPayment.STATUS_PENDING).distinct().count()
         return Response({
@@ -396,7 +396,7 @@ class ManualPaymentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, vie
             "enrollment_request__course_offering__academic_term",
         )
         if self._staff() or self.action in ("verify", "reject", "export", "summary"):
-            qs = _institution_filter(qs, user)
+            qs = _institution_filter(qs, user, global_codes=(ENROLLMENT_REVIEW, BILLING_VIEW, BILLING_RECORD))
         else:
             qs = qs.filter(student=user)
         return self._apply_filters(qs)
@@ -444,13 +444,13 @@ class ManualPaymentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, vie
         user = request.user
 
         if req is not None:
-            if not is_platform_admin(user) and req.institution_id != user.institution_id:
+            if not (is_platform_admin(user) or has_nirf_global_scope(user, ENROLLMENT_REVIEW, BILLING_RECORD)) and req.institution_id != user.institution_id:
                 raise NotFound("Request not found.")
             student = req.student
         elif student is None:
             raise ValidationError({"student": "Choose a student."})
 
-        if not is_platform_admin(user) and student.institution_id != user.institution_id:
+        if not (is_platform_admin(user) or has_nirf_global_scope(user, ENROLLMENT_REVIEW, BILLING_RECORD)) and student.institution_id != user.institution_id:
             raise ValidationError({"student": "This student belongs to another institution."})
 
         if req is None and listing_slug and offering_id:
@@ -458,7 +458,7 @@ class ManualPaymentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, vie
             offering = CourseOffering.objects.filter(pk=offering_id).first()
             if listing is None or offering is None:
                 raise ValidationError({"listing": "Choose a course and batch."})
-            if not is_platform_admin(user) and listing.institution_id != user.institution_id:
+            if not (is_platform_admin(user) or has_nirf_global_scope(user, ENROLLMENT_REVIEW, BILLING_RECORD)) and listing.institution_id != user.institution_id:
                 raise ValidationError({"listing": "This course belongs to another institution."})
             existing = EnrollmentRequest.objects.filter(
                 student=student, course_offering=offering, status="pending"
@@ -474,7 +474,7 @@ class ManualPaymentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, vie
     def students(self, request):
         """Student lookup for the record-payment dialog (institution scoped)."""
         q = (request.query_params.get("q") or "").strip()
-        qs = _institution_filter(User.objects.filter(is_active=True), request.user)
+        qs = _institution_filter(User.objects.filter(is_active=True), request.user, global_codes=(ENROLLMENT_REVIEW, BILLING_RECORD))
         if q:
             qs = qs.filter(Q(full_name__icontains=q) | Q(username__icontains=q) | Q(phone__icontains=q) | Q(email__icontains=q))
         return Response([

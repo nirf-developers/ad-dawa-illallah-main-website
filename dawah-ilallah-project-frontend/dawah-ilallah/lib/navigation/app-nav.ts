@@ -132,8 +132,12 @@ export function isLearner(user: User | null): boolean {
 /** Staff = anyone with academic/administrative permissions beyond learning. */
 export function isStaff(user: User | null): boolean {
   if (!user) return false;
-  if (user.is_super_admin) return true;
+  if (user.is_super_admin || user.is_staff || user.is_nirf_staff) return true;
   return (user.permission_codes ?? []).some((c) => c !== LEARNER_PERMISSION);
+}
+
+export function isPendingNirfStaff(user: User | null): boolean {
+  return Boolean(user?.is_nirf_staff && !user.is_super_admin && !(user.permission_codes?.length));
 }
 
 export function canSee(item: NavItem, user: User | null): boolean {
@@ -144,6 +148,7 @@ export function canSee(item: NavItem, user: User | null): boolean {
 }
 
 export function visibleGroups(user: User | null) {
+  if (isPendingNirfStaff(user)) return [];
   return GROUP_ORDER.map((group) => ({
     group,
     items: NAV_ITEMS.filter((i) => i.group === group && canSee(i, user)),

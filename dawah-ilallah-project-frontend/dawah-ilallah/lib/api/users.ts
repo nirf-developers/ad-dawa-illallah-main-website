@@ -17,6 +17,9 @@ export type User = {
   role_codes?: string[];
   permission_codes?: string[];
   is_super_admin?: boolean;
+  is_nirf_staff?: boolean;
+  nirf_staff_id?: string | null;
+  has_local_password?: boolean;
   institution?: number | null;
   is_active: boolean;
   created_at: string;

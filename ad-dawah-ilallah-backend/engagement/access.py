@@ -4,7 +4,7 @@ academic relations (enrollments / instructor assignments), never role names.
 """
 from django.db.models import Q
 
-from accounts.scoping import SCOPE_INSTITUTION, is_platform_admin, user_scope
+from accounts.scoping import SCOPE_INSTITUTION, has_nirf_global_scope, is_platform_admin, user_scope
 
 ENROLLED_STATUSES = ("active", "completed")
 ANNOUNCE_PERMISSION = "ANNOUNCEMENTS_MANAGE"
@@ -16,7 +16,7 @@ INSTITUTION_AUTHORITY_PERMISSION = "USER_MANAGEMENT"
 
 def is_institution_staff(user, institution_id):
     """Staff-level (COURSES_VIEW) member of the institution, or platform admin."""
-    if is_platform_admin(user):
+    if is_platform_admin(user) or has_nirf_global_scope(user, "COURSES_VIEW"):
         return True
     return (
         user_scope(user) == SCOPE_INSTITUTION
@@ -63,7 +63,7 @@ def enrolled_offering_ids(user):
 # ---------------------------------------------------------------- announcements
 
 def can_announce_institution(user, institution_id):
-    if is_platform_admin(user):
+    if is_platform_admin(user) or has_nirf_global_scope(user, ANNOUNCE_PERMISSION):
         return True
     return (
         user.has_permission_code(ANNOUNCE_PERMISSION)
@@ -78,6 +78,8 @@ def can_announce_offering(user, offering):
         return True
     if not user.has_permission_code(ANNOUNCE_PERMISSION):
         return False
+    if has_nirf_global_scope(user, ANNOUNCE_PERMISSION):
+        return True
     if offering.institution_id != user.institution_id:
         return False
     return can_announce_institution(user, offering.institution_id) or teaches_offering(user, offering)
@@ -99,7 +101,7 @@ def announcement_staff_view(user):
 def visible_announcements(user, qs):
     from django.utils import timezone
 
-    if is_platform_admin(user):
+    if is_platform_admin(user) or has_nirf_global_scope(user, ANNOUNCE_PERMISSION):
         return qs
     qs = qs.filter(institution_id=user.institution_id)
     if announcement_staff_view(user):
@@ -125,7 +127,7 @@ def can_access_content_qa(user, content):
 
 
 def can_moderate(user, institution_id):
-    if is_platform_admin(user):
+    if is_platform_admin(user) or has_nirf_global_scope(user, MODERATE_PERMISSION):
         return True
     return (
         user.has_permission_code(MODERATE_PERMISSION)

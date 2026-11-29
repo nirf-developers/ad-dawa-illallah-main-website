@@ -39,6 +39,29 @@ def is_platform_admin(user) -> bool:
     )
 
 
+def has_nirf_global_scope(user, *permission_codes) -> bool:
+    """NIRF staff may use only explicitly granted permissions across institutions.
+
+    This is deliberately separate from super-admin status and never grants a
+    permission. Callers must name the permission relevant to the operation.
+    """
+    return bool(
+        user and user.is_authenticated and user.is_active
+        and getattr(user, "nirf_identity", None)
+        and any(user.has_permission_code(code) for code in permission_codes if code != LEARNER_PERMISSION)
+    )
+
+
+def nirf_global_view_scope(request, view) -> bool:
+    """Use only with views already protected by HasPermissionCode."""
+    if not request or not view:
+        return False
+    from accounts.permissions import HasPermissionCode
+    check = HasPermissionCode()
+    codes = check.get_required_permissions(request, view)
+    return bool(codes and check.has_permission(request, view) and has_nirf_global_scope(request.user, *codes))
+
+
 def same_institution(user, institution_id) -> bool:
     """True if `institution_id` is within the caller's reach."""
     if is_platform_admin(user):

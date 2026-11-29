@@ -2,6 +2,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.db import transaction
 from rest_framework import serializers
 from accounts.scoping import LEARNER_PERMISSION as LEARNER_PERMISSION_CODE
+from accounts.scoping import has_nirf_global_scope
 from accounts.models import User, Role, Permission, STUDENT_ROLE_CODE, SUPER_ADMIN_ROLE_CODE
 
 
@@ -48,6 +49,10 @@ class UserSerializer(serializers.ModelSerializer):
     role_codes = serializers.SerializerMethodField()
     permission_codes = serializers.SerializerMethodField()
     is_super_admin = serializers.SerializerMethodField()
+    is_staff = serializers.SerializerMethodField()
+    is_nirf_staff = serializers.SerializerMethodField()
+    nirf_staff_id = serializers.SerializerMethodField()
+    has_local_password = serializers.SerializerMethodField()
 
     # Fields only a user manager may set. Everyone else (public registrants,
     # users editing their own profile) gets them as read-only.
@@ -72,6 +77,10 @@ class UserSerializer(serializers.ModelSerializer):
             "role_codes",
             "permission_codes",
             "is_super_admin",
+            "is_staff",
+            "is_nirf_staff",
+            "nirf_staff_id",
+            "has_local_password",
             "is_active",
             "created_at",
             "updated_at",
@@ -92,7 +101,7 @@ class UserSerializer(serializers.ModelSerializer):
         if self.instance is not None or getattr(self, "partial", False):
             self.fields["password"].required = False
 
-        # is_staff/is_superuser are not in Meta.fields at all. Institution,
+        # is_staff is exposed read-only; is_superuser is not exposed. Institution,
         # roles, activation and the profile photo URL (which has its own
         # verified upload flow) are only writable by user managers - otherwise
         # a public registrant could place themselves inside any institution's
@@ -132,6 +141,19 @@ class UserSerializer(serializers.ModelSerializer):
 
     def get_is_super_admin(self, obj):
         return bool(self._include_rbac(obj) and obj.is_super_admin)
+
+    def get_is_staff(self, obj):
+        return bool(self._include_rbac(obj) and obj.is_staff)
+
+    def get_is_nirf_staff(self, obj):
+        return bool(self._include_rbac(obj) and getattr(obj, "nirf_identity", None))
+
+    def get_nirf_staff_id(self, obj):
+        identity = getattr(obj, "nirf_identity", None) if self._include_rbac(obj) else None
+        return identity.staff_identifier if identity else None
+
+    def get_has_local_password(self, obj):
+        return bool(self._include_rbac(obj) and obj.has_usable_password())
 
     def validate_roles(self, roles):
         """
@@ -175,6 +197,7 @@ class UserSerializer(serializers.ModelSerializer):
             and caller is not None
             and caller.is_authenticated
             and not caller.is_super_admin
+            and not has_nirf_global_scope(caller, "USER_MANAGEMENT")
             and institution.pk != caller.institution_id
         ):
             raise serializers.ValidationError(
@@ -187,6 +210,11 @@ class UserSerializer(serializers.ModelSerializer):
         Run Django's configured password validators. Without this, public
         registration accepts a one-character password.
         """
+        # A NIRF-provisioned identity must not gain a second, unsynchronised
+        # password through the generic profile endpoint. Provider logout and
+        # access revocation apply to its federated sessions.
+        if self.instance is not None and getattr(self.instance, "nirf_identity", None):
+            raise serializers.ValidationError("NIRF account passwords are managed by NIRF.")
         validate_password(value, user=self.instance)
         return value
 

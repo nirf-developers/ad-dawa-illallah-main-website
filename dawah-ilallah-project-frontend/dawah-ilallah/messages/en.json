@@ -203,8 +203,13 @@
     }
   },
   "login_page": {
-    "title": "Login",
-    "desc": "Sign in to access E‑Maktab.",
+    "title": "Student and teacher login",
+    "desc": "Sign in to access your learning and teaching.",
+    "staff_title": "Staff access",
+    "staff_desc": "Sign in with your authorized staff account.",
+    "nirf_sign_in": "Continue with NIRF",
+    "nirf_failed": "NIRF sign-in could not be completed. Please try again.",
+    "nirf_unavailable": "NIRF sign-in is temporarily unavailable.",
     "username": "Username",
     "password": "Password",
     "user_placeholder": "Enter your username",
@@ -214,6 +219,7 @@
     "no_account": "Don't have an account?",
     "create_account": "Create account",
     "error_required": "Username and password are required.",
+    "error_invalid": "Unable to sign in with these credentials.",
     "error_general": "Something went wrong."
   },
   "create_account_page": {
@@ -473,6 +479,7 @@
       "greeting_evening": "Good evening, {name}",
       "learner_summary": "{count, plural, =0 {You're not enrolled in an active course yet.} one {You have # active course.} other {You have # active courses.}}",
       "staff_summary": "Here's what needs your attention today.",
+      "staff_pending": "Your staff account is ready. An administrator will assign your access.",
       "next_session": "Next class",
       "weekly_schedule": "This week",
       "your_courses": "Your courses",

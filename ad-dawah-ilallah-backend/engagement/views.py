@@ -8,7 +8,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from accounts.scoping import is_platform_admin
+from accounts.scoping import has_nirf_global_scope, is_platform_admin
 
 from . import access
 from .jobs import publish_announcement
@@ -199,7 +199,7 @@ class AnnouncementViewSet(viewsets.ModelViewSet):
         qs = CourseOffering.objects.select_related("course", "academic_term").exclude(
             status="cancelled"
         )
-        if not is_platform_admin(user):
+        if not (is_platform_admin(user) or has_nirf_global_scope(user, access.ANNOUNCE_PERMISSION)):
             qs = qs.filter(institution_id=user.institution_id)
             if not can_inst:
                 from django.db.models import Q

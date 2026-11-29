@@ -1,6 +1,7 @@
 from rest_framework.permissions import BasePermission
 
 from academics.models import CourseInstructor, CourseOffering
+from accounts.scoping import nirf_global_view_scope
 
 
 OFFERINGS_MANAGE_ALL = "OFFERINGS_MANAGE_ALL"
@@ -46,6 +47,8 @@ class IsCourseOfferingInstructor(BasePermission):
 
         if user.is_superuser or getattr(user, "is_super_admin", False):
             return True
+        if nirf_global_view_scope(request, view):
+            return True
 
         # Object-level checks (update/delete) are handled in
         # has_object_permission; only resolve create-time ownership here.
@@ -76,6 +79,8 @@ class IsCourseOfferingInstructor(BasePermission):
             return False
 
         if user.is_superuser or getattr(user, "is_super_admin", False):
+            return True
+        if nirf_global_view_scope(request, view):
             return True
 
         resolver = getattr(view, "get_course_offering_for_object", None)

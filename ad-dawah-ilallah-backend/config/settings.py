@@ -296,6 +296,16 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = DATA_UPLOAD_MAX_MEMORY_SIZE
 # -----------------------------
 CELERY_BROKER_URL = config('CELERY_BROKER_URL', default='redis://localhost:6379/0')
 CELERY_RESULT_BACKEND = config('CELERY_RESULT_BACKEND', default='redis://localhost:6379/0')
+
+# NIRF OIDC signing keys and one-use logout messages must be shared across
+# workers. Keep the existing default cache for the rest of the application.
+CACHES = {
+    'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'},
+    'nirf_oidc': {
+        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+        'LOCATION': config('NIRF_CACHE_URL', default=CELERY_BROKER_URL),
+    },
+}
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
@@ -315,6 +325,10 @@ CELERY_BEAT_SCHEDULE = {
     'flush-expired-jwt-blacklist': {
         'task': 'accounts.tasks.flush_expired_tokens',
         'schedule': 86400,  # Daily
+    },
+    'cleanup-nirf-logout-receipts': {
+        'task': 'accounts.tasks.cleanup_nirf_logout_receipts',
+        'schedule': 86400,
     },
     'engagement-due-reminders': {
         'task': 'engagement.tasks.send_due_reminders',
@@ -354,6 +368,11 @@ DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default=EMAIL_HOST_USER)
 
 FRONTEND_URL = config('FRONTEND_URL', default='http://localhost:3000').rstrip('/')
 PASSWORD_RESET_TIMEOUT = config('PASSWORD_RESET_TIMEOUT', cast=int, default=3600)
+
+# Login with NIRF is disabled until all three values are configured.
+NIRF_CLIENT_ID = config('NIRF_CLIENT_ID', default='')
+NIRF_CLIENT_SECRET = config('NIRF_CLIENT_SECRET', default='')
+NIRF_REDIRECT_URI = config('NIRF_REDIRECT_URI', default='')
 
 # -----------------------------
 # Cloudflare Turnstile

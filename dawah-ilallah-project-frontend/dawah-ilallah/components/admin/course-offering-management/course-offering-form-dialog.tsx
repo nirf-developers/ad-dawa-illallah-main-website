@@ -131,7 +131,8 @@ export function CourseOfferingFormDialog({
       await save.mutateAsync({
         id: offering?.id,
         payload: {
-          institution: offering?.institution ?? user?.institution ?? 1,
+          institution: courses.data?.find((course) => String(course.id) === form.course)?.institution
+            ?? offering?.institution ?? user?.institution ?? (user?.is_nirf_staff ? 0 : 1),
           course: Number(form.course),
           academic_term: Number(form.academic_term),
           section_code: form.section_code.trim(),

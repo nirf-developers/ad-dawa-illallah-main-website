@@ -9,6 +9,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from accounts.filters import UserFilter, PermissionFilter, RoleFilter
 from accounts.models import User, Role, Permission
 from accounts.permissions import HasPermissionCode
+from accounts.scoping import has_nirf_global_scope
 from accounts.serializers import (
     UserSerializer,
     RoleSerializer,
@@ -69,11 +70,11 @@ class UserViewSet(viewsets.ModelViewSet):
         User managers see users of their own institution only; super admins
         see everyone.
         """
-        qs = User.objects.all().order_by("-id").prefetch_related("roles")
+        qs = User.objects.all().order_by("-id").select_related("nirf_identity").prefetch_related("roles")
         user = self.request.user
         if not user.is_authenticated:
             return qs.none()
-        if user.is_super_admin:
+        if user.is_super_admin or has_nirf_global_scope(user, "USER_MANAGEMENT"):
             return qs
         if not user.institution_id:
             return qs.filter(pk=user.pk)

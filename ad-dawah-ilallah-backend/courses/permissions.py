@@ -1,6 +1,6 @@
 from rest_framework.permissions import BasePermission, SAFE_METHODS
 
-from accounts.scoping import is_platform_admin
+from accounts.scoping import has_nirf_global_scope, is_platform_admin
 
 COURSE_MANAGE_PERMISSION = "COURSES_MANAGE"
 
@@ -21,7 +21,7 @@ def _is_admin(user) -> bool:
 
 
 def _can_manage_course(user, course) -> bool:
-    if is_platform_admin(user):
+    if is_platform_admin(user) or (course is not None and has_nirf_global_scope(user, COURSE_MANAGE_PERMISSION)):
         return True
     return (
         user.has_permission_code(COURSE_MANAGE_PERMISSION)

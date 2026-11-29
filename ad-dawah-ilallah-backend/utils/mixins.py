@@ -8,9 +8,9 @@ class InstitutionScopedQuerySetMixin:
         qs = super().get_queryset()
         user = self.request.user
 
-        from accounts.scoping import is_platform_admin
+        from accounts.scoping import is_platform_admin, nirf_global_view_scope
 
-        if is_platform_admin(user):
+        if is_platform_admin(user) or nirf_global_view_scope(self.request, self):
             return qs
 
         if hasattr(qs.model, "institution_id"):

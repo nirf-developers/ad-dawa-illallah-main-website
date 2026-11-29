@@ -165,3 +165,26 @@ class Permission(models.Model):
 
     def __str__(self):
         return f"{self.module}: {self.code}"
+
+
+class NirfIdentity(models.Model):
+    """A verified NIRF subject linked to a local, separately authorized user."""
+
+    user = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name="nirf_identity"
+    )
+    subject = models.CharField(max_length=255, unique=True)
+    staff_identifier = models.CharField(max_length=100, blank=True, default="")
+    session_version = models.PositiveBigIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"NIRF staff: {self.user_id}"
+
+
+class NirfLogoutReceipt(models.Model):
+    """One-use provider logout IDs, shared by every API worker."""
+
+    digest = models.CharField(max_length=64, primary_key=True)
+    expires_at = models.DateTimeField(db_index=True)

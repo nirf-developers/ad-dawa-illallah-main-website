@@ -91,6 +91,7 @@
     "users": {
       "title": "Users",
       "description": "Accounts, roles and access for people in your organisation.",
+      "nirf_pending": "NIRF staff · access pending",
       "create": "New user",
       "create_title": "New user",
       "create_description": "They can sign in with this email and password.",
@@ -424,6 +425,7 @@
       "edit_description": "Update your details or change your password.",
       "tab_profile": "Profile",
       "tab_password": "Password",
+      "nirf_password_hint": "Your sign-in password is managed in your NIRF account.",
       "change_photo": "Change profile picture",
       "full_name": "Full name",
       "email": "Email",

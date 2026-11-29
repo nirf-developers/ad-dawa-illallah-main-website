@@ -13,7 +13,7 @@ from rest_framework.views import APIView
 from academics.models import (
     AssignmentSubmission, Assignment, Course, CourseEnrollment, CourseOffering, CourseResult,
 )
-from accounts.scoping import SCOPE_ALL, SCOPE_LEARNER, user_scope
+from accounts.scoping import SCOPE_ALL, SCOPE_LEARNER, has_nirf_global_scope, user_scope
 from analytics.audit import log_action
 from engagement.services import notify
 from files.models import FileUpload
@@ -59,6 +59,8 @@ class GradebookOfferingsView(APIView):
     def get(self, request):
         user = request.user
         scope = user_scope(user)
+        if has_nirf_global_scope(user, "ANALYTICS_VIEW") and user.has_permission_code("COURSES_VIEW"):
+            scope = SCOPE_ALL
         if scope == SCOPE_LEARNER:
             return Response([])
         qs = CourseOffering.objects.select_related("course", "academic_term").exclude(status="cancelled")
@@ -392,6 +394,8 @@ class LeaderboardView(APIView):
     def get(self, request):
         user = request.user
         scope_kind = user_scope(user)
+        if has_nirf_global_scope(user, "COURSES_VIEW"):
+            scope_kind = SCOPE_ALL
         is_staff = scope_kind != SCOPE_LEARNER
         scope = request.query_params.get("scope", "institution")
         period = request.query_params.get("period", "all")

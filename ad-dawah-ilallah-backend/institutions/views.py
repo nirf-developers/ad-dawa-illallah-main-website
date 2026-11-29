@@ -1,8 +1,11 @@
 from rest_framework.viewsets import ModelViewSet
+from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
+from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 
 from accounts.permissions import HasPermissionCode
-from accounts.scoping import is_platform_admin
+from accounts.scoping import has_nirf_global_scope, is_platform_admin, nirf_global_view_scope
 from utils.mixins import InstitutionScopedQuerySetMixin
 from .models import Institution, Department
 from .serializers import InstitutionSerializer, DepartmentSerializer
@@ -21,6 +24,15 @@ class InstitutionViewSet(InstitutionScopedQuerySetMixin, ModelViewSet):
     serializer_class = InstitutionSerializer
     required_permission = "INSTITUTION_MANAGE"
     permission_classes = [IsAuthenticated, HasPermissionCode]
+
+    @action(detail=False, methods=["get"], url_path="academic-options", permission_classes=[IsAuthenticated])
+    def academic_options(self, request):
+        # Only the minimal identifier and name are needed for academic forms.
+        if not (is_platform_admin(request.user) or has_nirf_global_scope(
+            request.user, "COURSES_MANAGE", "ACADEMIC_TERM_MANAGE"
+        )):
+            raise PermissionDenied()
+        return Response(list(Institution.objects.order_by("name").values("id", "name")))
 
 
 class DepartmentViewSet(InstitutionScopedQuerySetMixin, ModelViewSet):
@@ -49,14 +61,14 @@ class DepartmentViewSet(InstitutionScopedQuerySetMixin, ModelViewSet):
         user = self.request.user
 
         # Force institution for everyone but platform admins
-        if not is_platform_admin(user):
+        if not (is_platform_admin(user) or nirf_global_view_scope(self.request, self)):
             serializer.save(institution=user.institution)
         else:
             serializer.save()
 
     def perform_update(self, serializer):
         user = self.request.user
-        if not is_platform_admin(user):
+        if not (is_platform_admin(user) or nirf_global_view_scope(self.request, self)):
             serializer.save(institution=user.institution)
         else:
             serializer.save()

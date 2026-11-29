@@ -4,7 +4,7 @@ from rest_framework import serializers
 
 from academics.models import Course, CourseOffering
 from accounts.models import User
-from accounts.scoping import is_platform_admin
+from accounts.scoping import has_nirf_global_scope, is_platform_admin
 
 from .models import (
     CourseListing, Coupon, EnrollmentRequest, ManualPayment, PaymentInstruction, PaymentMethod, seats_left,
@@ -223,7 +223,7 @@ class ListingManageSerializer(_ListingPresentationMixin, serializers.ModelSerial
     def validate(self, attrs):
         user = _caller(self)
         course = attrs.get("course") or getattr(self.instance, "course", None)
-        if course is not None and user is not None and not is_platform_admin(user):
+        if course is not None and user is not None and not (is_platform_admin(user) or has_nirf_global_scope(user, "CATALOG_MANAGE")):
             if course.institution_id != user.institution_id:
                 raise serializers.ValidationError({"course": "This course belongs to another institution."})
         for offering in attrs.get("offerings", []) or []:
@@ -282,7 +282,7 @@ class CouponSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"valid_until": "Must be after the start."})
         user = _caller(self)
         listing = attrs.get("listing")
-        if listing is not None and user is not None and not is_platform_admin(user):
+        if listing is not None and user is not None and not (is_platform_admin(user) or has_nirf_global_scope(user, "CATALOG_MANAGE")):
             if listing.institution_id != user.institution_id:
                 raise serializers.ValidationError({"listing": "This listing belongs to another institution."})
         return attrs

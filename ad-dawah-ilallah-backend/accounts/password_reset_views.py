@@ -39,7 +39,7 @@ class ForgotPasswordView(APIView):
         # User.email is not unique, so the same address may be attached to
         # several accounts. Mail every ACTIVE match rather than an arbitrary
         # one; inactive accounts are skipped entirely.
-        users = User.objects.filter(email__iexact=email, is_active=True)
+        users = User.objects.filter(email__iexact=email, is_active=True, nirf_identity__isnull=True)
 
         for user in users:
             uid = urlsafe_base64_encode(force_bytes(user.pk))
@@ -91,7 +91,7 @@ class ResetPasswordView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        if not user.is_active:
+        if not user.is_active or getattr(user, "nirf_identity", None):
             # Same generic message - don't confirm the account exists.
             return Response(
                 {"detail": "Invalid reset link."},

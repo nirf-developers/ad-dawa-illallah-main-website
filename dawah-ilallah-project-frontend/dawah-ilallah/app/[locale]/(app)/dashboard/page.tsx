@@ -4,11 +4,12 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { useAuthStore } from "@/store/auth-store";
-import { isLearner, isStaff } from "@/lib/navigation/app-nav";
+import { isLearner, isStaff, isPendingNirfStaff } from "@/lib/navigation/app-nav";
 import { useMyActiveCourses } from "@/lib/queries/dashboard";
 import { PageHeader } from "@/components/app-shell/state-view";
 import { LearnerHome } from "@/components/home/learner-home";
 import { StaffHome } from "@/components/home/staff-home";
+import { rememberedLoginPortal } from "@/lib/auth-portal";
 
 function greetingKey() {
   const h = new Date().getHours();
@@ -22,8 +23,9 @@ export default function DashboardPage() {
   // visitor's local time is available on first render.
   const [greeting] = useState(greetingKey);
 
-  const learner = isLearner(user);
-  const staff = isStaff(user) && !learner;
+  const staff = isStaff(user) && (!isLearner(user) || rememberedLoginPortal() === "staff");
+  const learner = isLearner(user) && !staff;
+  const pending = isPendingNirfStaff(user);
   const { data: courses } = useMyActiveCourses(learner);
 
   const firstName = (user?.full_name || user?.username || "").split(" ")[0];
@@ -33,7 +35,9 @@ export default function DashboardPage() {
       <PageHeader
         title={t(greeting, { name: firstName })}
         description={
-          learner
+          pending
+            ? t("staff_pending")
+            : learner
             ? courses
               ? t("learner_summary", { count: courses.length })
               : " "
@@ -41,7 +45,7 @@ export default function DashboardPage() {
         }
       />
       {learner && <LearnerHome />}
-      {staff && <StaffHome />}
+      {staff && !pending && <StaffHome />}
     </div>
   );
 }

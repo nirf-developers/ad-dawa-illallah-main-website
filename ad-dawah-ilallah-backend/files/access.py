@@ -8,7 +8,7 @@ Attachment purposes and their `entity_id`:
   yet). Caller must be an instructor of that offering.
 Platform admins (superuser / super_admin role) may do both.
 """
-from accounts.scoping import is_platform_admin
+from accounts.scoping import has_nirf_global_scope, is_platform_admin
 
 ENROLLED_STATUSES = ("pending", "active", "completed")
 STAFF_VIEW_PERMISSION = "COURSES_VIEW"
@@ -27,7 +27,7 @@ def _is_enrolled(user, offering_id) -> bool:
 
 
 def _is_institution_staff(user, offering) -> bool:
-    return (
+    return has_nirf_global_scope(user, STAFF_VIEW_PERMISSION) or (
         user.has_permission_code(STAFF_VIEW_PERMISSION)
         and user.institution_id is not None
         and offering.institution_id == user.institution_id
@@ -51,7 +51,7 @@ def can_attach_to_entity(user, used_for: str, entity_id: int) -> bool:
     if used_for == "assignment_instruction":
         return (
             CourseOffering.objects.filter(pk=entity_id).exists()
-            and _is_offering_instructor(user, entity_id)
+            and (_is_offering_instructor(user, entity_id) or has_nirf_global_scope(user, "ASSIGNMENTS_MANAGE"))
         )
 
     return False

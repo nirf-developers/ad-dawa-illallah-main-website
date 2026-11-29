@@ -39,6 +39,8 @@ from dataclasses import dataclass, field
 
 from django.utils import timezone
 
+from accounts.scoping import has_nirf_global_scope
+
 from academics.models import (
     Assessment, AssessmentResult, Assignment, AssignmentSubmission, Attendance,
     CourseEnrollment, CourseInstructor, CourseOffering,
@@ -88,6 +90,8 @@ def can_view_offering_gradebook(user, offering):
     have institution-wide oversight (ANALYTICS_VIEW)."""
     if is_platform_admin(user):
         return True
+    if has_nirf_global_scope(user, "ANALYTICS_VIEW") and user.has_permission_code("COURSES_VIEW"):
+        return True
     if offering.institution_id != user.institution_id or not user.has_permission_code("COURSES_VIEW"):
         return False
     return user.has_permission_code("ANALYTICS_VIEW") or teaches(user, offering)
@@ -96,6 +100,8 @@ def can_view_offering_gradebook(user, offering):
 def can_grade_offering(user, offering):
     """Grading mirrors academics: assigned instructors (and platform admins)."""
     if is_platform_admin(user):
+        return True
+    if has_nirf_global_scope(user, "ASSIGNMENTS_GRADE", "COURSES_MANAGE"):
         return True
     if offering.institution_id != user.institution_id:
         return False

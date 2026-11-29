@@ -14,6 +14,26 @@ from django.utils import timezone
 logger = logging.getLogger(__name__)
 
 
+@shared_task
+def cleanup_nirf_logout_receipts():
+    from accounts.models import NirfLogoutReceipt
+
+    count, _ = NirfLogoutReceipt.objects.filter(expires_at__lte=timezone.now()).delete()
+    return {"deleted": count}
+
+
+@shared_task(ignore_result=True)
+def report_nirf_sign_out(subject):
+    """Best-effort provider activity report; never blocks local sign-out."""
+    from accounts.nirf_views import client, configured
+
+    if configured():
+        try:
+            client().report_sign_out(subject)
+        except Exception:
+            logger.warning("NIRF sign-out report could not be sent")
+
+
 @shared_task(
     bind=True,
     autoretry_for=(Exception,),

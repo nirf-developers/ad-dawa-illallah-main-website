@@ -12,7 +12,7 @@ from django.db import transaction
 from django.db.models import Count, Q
 from django.utils import timezone
 
-from accounts.scoping import is_platform_admin
+from accounts.scoping import has_nirf_global_scope, is_platform_admin
 
 from .models import Exam, ExamAnswer, ExamAttempt, ExamSection, Question, QuestionOption
 
@@ -47,7 +47,7 @@ INSTITUTION_WIDE_PERMISSION = "USER_MANAGEMENT"
 def staff_exam_queryset(user):
     """Exams a staff member may read (authors and graders)."""
     qs = Exam.objects.select_related("course_offering__course", "course_offering__academic_term")
-    if is_platform_admin(user):
+    if is_platform_admin(user) or has_nirf_global_scope(user, AUTHOR_PERMISSION, GRADE_PERMISSION):
         return qs
     if not (user.has_permission_code(AUTHOR_PERMISSION) or user.has_permission_code(GRADE_PERMISSION)):
         return qs.none()
@@ -65,6 +65,8 @@ def can_work_on_offering(user, offering, permission):
     """Author/grade rights on an offering: platform admin, institution-wide
     manager in the same institution, or an instructor of that offering."""
     if is_platform_admin(user):
+        return True
+    if offering is not None and has_nirf_global_scope(user, permission):
         return True
     if offering is None or offering.institution_id != user.institution_id:
         return False
