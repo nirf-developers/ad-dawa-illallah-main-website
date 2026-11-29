@@ -102,7 +102,7 @@ class VideoAPITests(APITestCase):
         
         self.client.force_authenticate(user=self.user)
     
-    @patch('videos.views.S3Service')
+    @patch('videos.services.s3_service.S3Service')
     def test_initiate_upload(self, mock_s3):
         """Test initiating a video upload"""
         # Mock S3 service
@@ -182,7 +182,7 @@ class VideoAPITests(APITestCase):
         self.assertEqual(response.data['status'], 'processing')
         self.assertEqual(response.data['youtube_video_id'], 'abc123')
     
-    @patch('videos.views.upload_to_youtube_task')
+    @patch('videos.tasks.upload_to_youtube_task')
     def test_retry_failed_upload(self, mock_task):
         """Test retrying a failed upload"""
         video = Video.objects.create(
